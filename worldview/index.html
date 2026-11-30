@@ -151,6 +151,12 @@ a{color:var(--brand)}
 </div>
 
 <section class="section">
+  <div class="sec-title"><h2>财经要闻</h2><span class="badge">宏观 · 市场 · 公司</span><span class="src">来源：东方财富资讯检索</span></div>
+  <div class="news-list two-col" id="newsCj"><div class="empty">加载中…</div></div>
+  <div class="pager" id="pager-newsCj"></div>
+</section>
+
+<section class="section">
   <div class="sec-title"><h2>期货资讯</h2><span class="badge">商品 · 金融期货</span><span class="src">来源：东方财富资讯检索</span></div>
   <div class="news-list two-col" id="newsFut"><div class="empty">加载中…</div></div>
   <div class="pager" id="pager-newsFut"></div>
@@ -525,14 +531,14 @@ function loadNews(){
   });
 }
 
-/* ---------- 期货资讯 ---------- */
-function loadFutures(){
-  var p=proxyGet('/api/futures').then(function(r){
+/* ---------- 资讯检索类（财经要闻 / 期货资讯） ---------- */
+function searchNews(apiPath,keyword,boxId){
+  var p=proxyGet(apiPath).then(function(r){
     if(!r||!r.ok||!r.data||!r.data.result||!r.data.result.cmsArticleWebOld)throw new Error('proxy');
     return r.data.result.cmsArticleWebOld;
   });
   return p.catch(function(){
-    var param=encodeURIComponent(JSON.stringify({uid:'',keyword:'期货',type:['cmsArticleWebOld'],client:'web',clientType:'web',clientVersion:'curr',param:{cmsArticleWebOld:{searchScope:'default',sort:'time',pageIndex:1,pageSize:30}}}));
+    var param=encodeURIComponent(JSON.stringify({uid:'',keyword:keyword,type:['cmsArticleWebOld'],client:'web',clientType:'web',clientVersion:'curr',param:{cmsArticleWebOld:{searchScope:'default',sort:'time',pageIndex:1,pageSize:30}}}));
     return jsonp('https://search-api-web.eastmoney.com/search/jsonp?cb=cb&param='+param+'&_='+Date.now(),'cb')
       .then(function(j){return (j&&j.result&&j.result.cmsArticleWebOld)||[]});
   }).then(function(arr){
@@ -540,16 +546,18 @@ function loadFutures(){
       return {title:String(x.title||'').replace(/<[^>]+>/g,''),url:x.url||'',time:(x.date||'').slice(5,16),
         source:x.mediaName||'东方财富',summary:String(x.content||'').replace(/<[^>]+>/g,'')};
     }).filter(function(x){return x.title});
-    bindList('newsFut',items);
-  }).catch(function(){bindList('newsFut',[])});
+    bindList(boxId,items);
+  }).catch(function(){bindList(boxId,[])});
 }
+function loadCaijing(){return searchNews('/api/caijing','财经','newsCj')}
+function loadFutures(){return searchNews('/api/futures','期货','newsFut')}
 
 /* ---------- 初始化 ---------- */
 function refresh(force){
   hideMsg();
   var btn=document.getElementById('btnRefresh');btn.textContent='更新中…';btn.disabled=true;
   if(force){delete cache.weekly;delete cache.monthly;save(LS_CACHE,cache)}
-  Promise.all([loadQuotes(),loadStocks(),loadLivelihood(),loadMonthly(),loadNews(),loadFutures()]).then(function(){
+  Promise.all([loadQuotes(),loadStocks(),loadLivelihood(),loadMonthly(),loadNews(),loadCaijing(),loadFutures()]).then(function(){
     document.getElementById('meta').textContent='更新于 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' · 民生周更 '+((cache.weekly&&cache.weekly.data&&cache.weekly.data.date)||'-');
     btn.textContent='刷新资讯';btn.disabled=false;
   });
