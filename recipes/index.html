@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家常菜谱生成器 · 新手版</title>
+<style>
+:root{
+  --bg:#faf8f5; --card:#ffffff; --ink:#2b2825; --muted:#8a837b;
+  --line:#eee8e0; --accent:#e2703a; --accent-soft:#fff1e8;
+  --green:#4a9d7f; --green-soft:#eaf7f1; --gold:#c9912f;
+  --shadow:0 2px 12px rgba(80,60,40,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;font-size:15px;line-height:1.65}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:27px;margin:0 0 4px;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:13px}
+.hd-actions{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:9px;padding:8px 14px;font-size:13px;transition:.15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#cf602e;color:#fff}
+button.ghost{background:transparent}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:20px;margin-bottom:18px}
+.panel h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.panel h2 .badge{font-size:11px;font-weight:500;color:var(--accent);background:var(--accent-soft);
+  padding:2px 8px;border-radius:20px}
+.hint{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+.grp{margin-bottom:16px}
+.grp-t{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.grp-t::after{content:"";flex:1;height:1px;background:var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-size:13.5px;
+  color:#5d564e;transition:.15s;user-select:none}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.season.on{background:var(--green);border-color:var(--green)}
+.selected-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.selected-bar .lbl{font-size:13px;color:var(--muted);white-space:nowrap}
+.selected-list{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.tag{background:var(--accent-soft);color:#b7542a;border-radius:6px;padding:3px 9px;font-size:12.5px;
+  display:inline-flex;align-items:center;gap:5px}
+.tag.season{background:var(--green-soft);color:#357a60}
+.tag b{cursor:pointer;font-weight:400;opacity:.6;font-size:15px;line-height:1}
+.tag b:hover{opacity:1}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input[type=text]{border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13.5px;
+  font-family:inherit;outline:none;width:210px;background:#fff}
+input[type=text]:focus{border-color:var(--accent)}
+.seg{display:inline-flex;background:#f4f0eb;border-radius:9px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 13px;font-size:13px;border-radius:7px}
+.seg button.on{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.result-head{display:flex;align-items:baseline;gap:10px;margin:22px 0 12px;flex-wrap:wrap}
+.result-head h3{font-size:16px;margin:0}
+.result-head span{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:var(--shadow);cursor:pointer;transition:.16s;position:relative}
+.card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 6px 20px rgba(80,60,40,.1)}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h4{margin:0;font-size:16px}
+.card .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.card .star{font-size:18px;color:#d9d2c8;line-height:1}
+.card .star.on{color:var(--gold)}
+.card .used{font-size:12.5px;color:#5d564e;margin-top:12px;line-height:1.6}
+.card .miss{margin-top:10px;font-size:12px;color:#c2553a;background:#fff4ef;
+  padding:6px 9px;border-radius:7px}
+.card .miss b{font-weight:600}
+.card .addmiss{margin-top:8px;font-size:12px;color:var(--accent);border:1px dashed var(--accent);
+  background:transparent;border-radius:7px;padding:4px 9px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:14px;
+  border:1px dashed var(--line);border-radius:14px;background:#fff}
+section.block{margin-top:28px}
+.section-title{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.section-title i{width:4px;height:18px;border-radius:3px;background:var(--accent);display:inline-block}
+.section-title h3{margin:0;font-size:17px}
+.section-title .cnt{font-size:12px;color:var(--muted)}
+/* 详情弹窗 */
+.mask{position:fixed;inset:0;background:rgba(35,28,22,.5);display:none;align-items:flex-start;
+  justify-content:center;padding:4vh 16px;z-index:50;overflow:auto}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:18px;width:min(780px,100%);max-height:92vh;overflow:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-hd{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);
+  padding:18px 24px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:2}
+.modal-hd h2{margin:0;font-size:22px}
+.modal-hd .m-meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.modal-body{padding:20px 24px 30px}
+.m-block{margin-bottom:24px}
+.m-block h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.m-block h3 em{font-style:normal;font-size:11px;color:#fff;background:var(--accent);
+  border-radius:5px;padding:1px 7px;font-weight:500}
+.ing-table{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ing-item{background:#faf7f3;border-radius:8px;padding:7px 11px;font-size:13.5px;
+  display:flex;justify-content:space-between;gap:10px}
+.ing-item span:last-child{color:var(--accent);white-space:nowrap}
+.step{display:flex;gap:12px;margin-bottom:12px;background:#fcfaf7;border:1px solid var(--line);
+  border-radius:11px;padding:12px 14px}
+.step .no{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.step .st{font-weight:600;font-size:14px;margin-bottom:3px}
+.step .sd{font-size:13.5px;color:#4b453e}
+.pit{background:#fff8f2;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+  padding:10px 14px;font-size:13.5px;margin-bottom:7px}
+.pit b{color:#c2553a}
+.tipbox{background:var(--green-soft);border-radius:9px;padding:11px 14px;font-size:13.5px;color:#2f6e56}
+.prep li{font-size:13.5px;margin-bottom:5px}
+.modal-ft{display:flex;gap:8px;justify-content:flex-end;padding:0 24px 24px;flex-wrap:wrap}
+/* 购物清单 */
+.cart-list{display:flex;flex-wrap:wrap;gap:8px;min-height:34px}
+.cart-item{background:#fff4ef;border:1px solid #f3d5c5;border-radius:7px;padding:5px 10px;font-size:13px;
+  display:inline-flex;align-items:center;gap:7px}
+.cart-item b{cursor:pointer;opacity:.5;font-weight:400}
+.cart-item b:hover{opacity:1}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
+@media(max-width:640px){
+  .wrap{padding:18px 12px 60px}h1{font-size:22px}
+  .panel{padding:15px}input[type=text]{width:100%}
+  .modal-hd,.modal-body,.modal-ft{padding-left:16px;padding-right:16px}
+}
+@media print{
+  body{background:#fff}.wrap{padding:0}
+  .panel,.toolbar,.selected-bar,.hd-actions,.result-head,.modal-ft,.mask{display:none!important}
+  section.block{margin:0}.mask.show{display:block!important;position:static;padding:0}
+  .modal{box-shadow:none;max-height:none;width:100%}.modal-hd{position:static}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>家常菜谱生成器</h1>
+      <div class="sub">勾一勾冰箱里有的食材 → 告诉你现在能做什么，每道菜都有零基础手把手教程</div>
+    </div>
+    <div class="hd-actions">
+      <button id="btnRandom">今天吃啥（随机）</button>
+      <button id="btnClear" class="ghost">清空食材</button>
+      <button id="btnCart" class="ghost">购物清单 <span id="cartNum">0</span></button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <h2>第一步 · 选择你手上有的食材 <span class="badge">调料默认已勾好</span></h2>
+    <p class="hint">点一下选中，再点一下取消。调料类默认全选，不用管它们。</p>
+    <div id="groups"></div>
+    <div class="selected-bar">
+      <span class="lbl">已选 <b id="selCount">0</b> 样：</span>
+      <div class="selected-list" id="selectedList"></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="搜菜名，比如：番茄炒蛋">
+    <div class="seg" id="filterSeg">
+      <button data-f="all" class="on">全部</button>
+      <button data-f="perfect">现在就能做</button>
+      <button data-f="near">还差 1-2 样</button>
+      <button data-f="fav">我的收藏</button>
+    </div>
+    <span style="font-size:12.5px;color:var(--muted)" id="resultCount"></span>
+  </div>
+
+  <section class="block">
+    <div class="result-head">
+      <h3 style="color:var(--green)">✓ 现在就能做</h3>
+      <span>食材齐全，打开教程就能开火</span>
+    </div>
+    <div class="grid" id="gridPerfect"></div>
+  </section>
+
+  <section class="block">
+    <div class="result-head">
+      <h3 style="color:var(--accent)">＋ 还差 1-2 样</h3>
+      <span>顺手补齐就能做，缺口已标红</span>
+    </div>
+    <div class="grid" id="gridNear"></div>
+  </section>
+
+  <div id="emptyBox"></div>
+
+  <div class="panel" id="cartPanel" style="display:none">
+    <h2>购物清单</h2>
+    <p class="hint">从"还差 1-2 样"的菜里加进来的缺口食材，买完点一下打勾。</p>
+    <div class="cart-list" id="cartList"></div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button id="btnCartAddSel" class="primary">一键加入所有缺口食材</button>
+      <button id="btnCartClear" class="ghost">清空清单</button>
+    </div>
+  </div>
+
+  <div class="foot">内置 46 道经典家常菜 · 全程离线可用 · 选择会自动保存在本机浏览器</div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="modal-hd">
+      <div>
+        <h2 id="mTitle"></h2>
+        <div class="m-meta" id="mMeta"></div>
+      </div>
+      <button id="btnClose" class="ghost">✕ 关闭</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-ft">
+      <button id="btnFav">☆ 收藏</button>
+      <button onclick="window.print()">🖨 打印这一页</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 食材分组 ============ */
+const GROUPS = {
+  "蔬菜类":["番茄","土豆","青椒","白菜","包菜","胡萝卜","黄瓜","茄子","豆角","西兰花","韭菜","洋葱","蒜苔","西葫芦","冬瓜","香菇","木耳","生菜","菠菜","芹菜","苦瓜","南瓜","玉米","莲藕"],
+  "蛋 · 豆制品":["鸡蛋","豆腐","豆干","牛奶"],
+  "肉禽类":["猪肉","五花肉","鸡肉","鸡翅","牛肉","排骨","肉末"],
+  "加工肉制品":["火腿肠","腊肠"],
+  "水产类":["虾","虾仁","鲈鱼","紫菜"],
+  "主食 · 其他":["米饭","面条","面粉","粉丝","可乐","花生米"],
+  "常备调料（默认已勾）":["油","盐","生抽","老抽","醋","糖","料酒","葱","姜","蒜","淀粉","蚝油","豆瓣酱","胡椒粉","香油","干辣椒","花椒","芝麻","八角","番茄酱"]
+};
+const SEASONINGS = new Set(GROUPS["常备调料（默认已勾）"]);
+const ALL_ING = Object.values(GROUPS).flat();
+
+/* ============ 菜谱库 40 道 ============ */
+/* n名 c分类 t用时 lv难度 m主料 s关键调料 ing用料[名,量] prep准备 steps[[标题,详述]] pit[新手坑] tip窍门 */
+const R = [
+{n:"番茄炒蛋",c:"快手菜",t:"10 分钟",lv:"零基础",m:["番茄","鸡蛋"],s:["油","盐","糖","葱"],
+ ing:[["番茄","2 个（约 300g）"],["鸡蛋","3 个"],["葱","1 根"],["盐","共 2 小勺"],["糖","半小勺"],["油","3 汤匙"]],
+ prep:["番茄顶部划十字，开水烫 30 秒后撕皮，切小块；赶时间不去皮也行。","鸡蛋打碗里，加 1 小勺盐和 1 汤匙清水，顺一个方向搅 30 圈到起泡。","葱切葱花。"],
+ steps:[["先炒蛋","锅烧热倒 2 汤匙油，油微微冒烟时倒蛋液。边缘一凝固就用铲子大块推散，炒到八成熟（还有一点流动感）立刻盛出。中大火约 40 秒。"],["炒番茄","锅里再放 1 汤匙油，下番茄块中火炒 2 分钟，边炒边用铲子按压出汁。加 1 小勺盐、半小勺糖，炒到软烂浓稠。"],["合炒","倒回鸡蛋翻炒 30 秒让蛋吸汁，撒葱花出锅。"]],
+ pit:["蛋老了：油要够热、下锅就推，八成熟就盛出，别炒到全凝固。","番茄不出汁：选熟透发红的，或加 2 汤匙水盖盖焖 1 分钟。","味道寡淡：盐分两次放，糖别省，用来平衡酸味。"],
+ tip:"想汤汁多拌饭，番茄切小一点、多炒 1 分钟；想清爽就少炒一会儿。"},
+
+{n:"醋溜土豆丝",c:"快手菜",t:"12 分钟",lv:"零基础",m:["土豆","青椒"],s:["油","盐","醋","蒜","干辣椒"],
+ ing:[["土豆","2 个（约 400g）"],["青椒","半个"],["蒜","3 瓣"],["干辣椒","3 个"],["醋","2 汤匙"],["盐","1 小勺"],["油","2 汤匙"]],
+ prep:["土豆去皮切细丝，放清水里泡 5 分钟洗掉淀粉，捞出沥干（这是脆的关键）。","青椒切丝，蒜切片，干辣椒剪段。"],
+ steps:[["爆香","锅热倒油，下蒜片和干辣椒段小火炒 10 秒出香味，别炒糊。"],["炒丝","转大火倒土豆丝，快速翻炒 1 分钟，沿锅边淋 1 汤匙醋。"],["调味","加青椒丝、1 小勺盐，再炒 30 秒，出锅前淋剩下 1 汤匙醋，翻两下立刻装盘。"]],
+ pit:["发软不脆：土豆丝必须泡水去淀粉，全程大火快炒。","粘锅：锅要烧够热再下油，土豆丝沥干水。","酸味冲：醋分两次放，后放的那次只翻两下就出锅，香味更柔。"],
+ tip:"喜欢更酸可以加点白醋；不能吃辣就省略干辣椒。"},
+
+{n:"青椒肉丝",c:"下饭菜",t:"15 分钟",lv:"零基础",m:["青椒","猪肉"],s:["油","盐","生抽","淀粉","姜","蒜"],
+ ing:[["猪肉（瘦肉）","200g"],["青椒","3 个"],["姜","2 片"],["蒜","2 瓣"],["生抽","1 汤匙"],["淀粉","1 小勺"],["盐","半小勺"],["油","3 汤匙"]],
+ prep:["猪肉顺着纹路切细丝，加生抽 1 汤匙、淀粉 1 小勺、1 汤匙水抓匀腌 10 分钟（这步叫上浆，肉才嫩）。","青椒去籽切丝，姜蒜切末。"],
+ steps:[["滑肉","锅热倒 2 汤匙油，油热后下肉丝，用铲子快速划散，变白即盛出，约 40 秒。"],["炒青椒","锅里补 1 汤匙油，下姜蒜末爆香，倒青椒丝大火炒 1 分钟到微微变软。"],["合炒","倒回肉丝，加半小勺盐，大火翻炒 20 秒出锅。"]],
+ pit:["肉柴：腌肉必须加淀粉和水，滑肉时间别超过 1 分钟。","青椒出水变烂：全程大火，别盖锅盖。","肉粘成坨：下锅后立刻用铲子划散，别等它定型。"],
+ tip:"腌肉时加半小勺油封住水分，肉会更滑。"},
+
+{n:"蒜蓉西兰花",c:"快手菜",t:"10 分钟",lv:"零基础",m:["西兰花"],s:["油","盐","蒜","蚝油"],
+ ing:[["西兰花","1 颗（约 400g）"],["蒜","5 瓣"],["蚝油","1 汤匙"],["盐","半小勺"],["油","2 汤匙"]],
+ prep:["西兰花切成小朵（根部粗的切开），放淡盐水里泡 5 分钟，冲洗干净。","蒜切末，一半留到最后放。"],
+ steps:[["焯水","锅里烧开水，加半小勺盐和几滴油，下西兰花煮 90 秒捞出沥干（焯水能去生味、保持翠绿）。"],["爆香","锅热倒油，下一半蒜末小火炒 10 秒。"],["快炒","倒西兰花大火炒 30 秒，加蚝油 1 汤匙翻匀，撒剩下的生蒜末出锅。"]],
+ pit:["发黄：焯水别超过 2 分钟，捞出不焖。","有生青味：一定要焯水，别直接生炒。","蒜发苦：蒜末小火炒，别炒到金黄。"],
+ tip:"最后撒生蒜末是香味关键，别省略。"},
+
+{n:"韭菜炒蛋",c:"快手菜",t:"8 分钟",lv:"零基础",m:["韭菜","鸡蛋"],s:["油","盐"],
+ ing:[["韭菜","1 把（约 200g）"],["鸡蛋","3 个"],["盐","共 1 小勺"],["油","3 汤匙"]],
+ prep:["韭菜洗净沥干，切 3cm 段（根部硬的部分可以拍一下）。","鸡蛋打散加半小勺盐搅匀。"],
+ steps:[["炒蛋","热锅倒 2 汤匙油，蛋液下锅凝固后快速划散，八成熟盛出。"],["炒韭菜","补 1 汤匙油，大火下韭菜炒 30 秒，加半小勺盐。"],["合炒","倒回鸡蛋翻 10 秒立刻出锅，韭菜不能久炒。"]],
+ pit:["韭菜出水变烂：全程大火，总时间不超过 1 分钟。","蛋太老：八成熟就盛出。","发苦：韭菜根部老的白茎可以切掉。"],
+ tip:"韭菜特别容易熟，宁可欠一点也别过火。"},
+
+{n:"黄瓜炒鸡蛋",c:"快手菜",t:"8 分钟",lv:"零基础",m:["黄瓜","鸡蛋"],s:["油","盐","蒜"],
+ ing:[["黄瓜","2 根"],["鸡蛋","3 个"],["蒜","2 瓣"],["盐","共 1 小勺"],["油","3 汤匙"]],
+ prep:["黄瓜切斜片（切薄一点更容易入味），蒜切片。","鸡蛋打散加半小勺盐。"],
+ steps:[["炒蛋","热锅 2 汤匙油，蛋液下锅划散至八成熟盛出。"],["炒黄瓜","补油下蒜片爆香，大火倒黄瓜片炒 40 秒，加半小勺盐。"],["合炒","倒回鸡蛋翻匀，10 秒出锅。"]],
+ pit:["黄瓜出汤变软：大火快炒，别盖盖。","没味道：黄瓜本身淡，盐要最后放但别少。","蛋老：八成熟盛出。"],
+ tip:"喜欢脆口可以加一点醋，变成醋香口味。"},
+
+{n:"胡萝卜炒蛋",c:"快手菜",t:"10 分钟",lv:"零基础",m:["胡萝卜","鸡蛋"],s:["油","盐","葱"],
+ ing:[["胡萝卜","2 根"],["鸡蛋","3 个"],["葱","1 根"],["盐","共 1 小勺"],["油","3 汤匙"]],
+ prep:["胡萝卜去皮切细丝（越细越容易熟），葱切花。","鸡蛋打散加半小勺盐。"],
+ steps:[["炒蛋","热锅倒油，蛋液凝固划散，八成熟盛出。"],["炒胡萝卜","锅里补油，下胡萝卜丝中火炒 2 分钟到变软发亮。"],["合炒","倒回鸡蛋，加半小勺盐翻匀，撒葱花出锅。"]],
+ pit:["胡萝卜夹生：切细丝并炒够 2 分钟，别大火外焦里生。","太干：沿锅边淋 1 汤匙水，盖盖焖 30 秒。"],
+ tip:"胡萝卜的甜味要炒软才出来，别急着出锅。"},
+
+{n:"木耳炒鸡蛋",c:"快手菜",t:"12 分钟",lv:"零基础",m:["木耳","鸡蛋"],s:["油","盐","葱","蒜"],
+ ing:[["干木耳","1 小把（泡发约 150g）"],["鸡蛋","3 个"],["蒜","2 瓣"],["葱","1 根"],["盐","共 1 小勺"],["油","3 汤匙"]],
+ prep:["干木耳用冷水泡 30 分钟，摘掉根部硬蒂，撕成小朵，冲洗干净沥干（一定用冷水泡，热水泡会发黏）。","鸡蛋打散加半小勺盐，蒜切片。"],
+ steps:[["焯木耳","开水里下木耳煮 1 分钟捞出沥干，防止炒的时候炸锅。"],["炒蛋","热锅倒油，蛋液划散至八成熟盛出。"],["合炒","补油爆香蒜片，倒木耳炒 1 分钟，加半小勺盐和鸡蛋翻匀，撒葱花出锅。"]],
+ pit:["木耳炸锅：必须沥干水再下锅。","泡太久：冷水泡别超过 4 小时，夏天放冰箱泡。","木耳发硬：焯水 1 分钟再炒。"],
+ tip:"木耳一定泡够、洗干净，口感才爽脆。"},
+
+{n:"西葫芦炒肉片",c:"快手菜",t:"12 分钟",lv:"零基础",m:["西葫芦","猪肉"],s:["油","盐","生抽","淀粉","蒜"],
+ ing:[["西葫芦","2 根"],["猪肉","150g"],["蒜","3 瓣"],["生抽","1 汤匙"],["淀粉","1 小勺"],["盐","半小勺"],["油","3 汤匙"]],
+ prep:["猪肉切薄片，加生抽和淀粉抓匀腌 10 分钟。","西葫芦切薄片（不用去皮），蒜切片。"],
+ steps:[["滑肉","热锅倒 2 汤匙油，下肉片炒到变白盛出。"],["炒西葫芦","补油爆香蒜片，大火下西葫芦片炒 1 分钟到微微变软。"],["合炒","倒回肉片，加半小勺盐翻匀出锅。"]],
+ pit:["西葫芦出汤：大火快炒，盐最后放。","肉片老：腌过再炒，变白就盛出。","没味道：西葫芦很清淡，蒜和盐别省。"],
+ tip:"西葫芦切片薄一点，1 分钟就熟。"},
+
+{n:"手撕包菜",c:"快手菜",t:"10 分钟",lv:"零基础",m:["包菜"],s:["油","盐","生抽","醋","干辣椒","蒜"],
+ ing:[["包菜","半颗（约 400g）"],["蒜","3 瓣"],["干辣椒","3 个"],["生抽","1 汤匙"],["醋","1 汤匙"],["盐","半小勺"],["油","2 汤匙"]],
+ prep:["包菜掰开，用手撕成小块（撕的比切的更容易入味），洗净彻底沥干。","蒜切片，干辣椒剪段。"],
+ steps:[["爆香","热锅倒油，下蒜片和干辣椒小火炒 10 秒。"],["大火炒","转大火倒包菜，快速翻炒 1 分钟到边缘微微透明。"],["调味","沿锅边淋生抽和醋，加半小勺盐，翻 20 秒出锅。"]],
+ pit:["出水变软：包菜一定沥干，全程大火。","有生味：炒到叶子变软塌、边缘透明才算熟。","辣椒发黑：小火爆香，别大火。"],
+ tip:"醋沿锅边淋下去会激出香气，比直接倒进去香很多。"},
+
+{n:"酸辣白菜",c:"快手菜",t:"10 分钟",lv:"零基础",m:["白菜"],s:["油","盐","醋","干辣椒","蒜","糖"],
+ ing:[["白菜","半颗（约 400g）"],["干辣椒","4 个"],["蒜","3 瓣"],["醋","2 汤匙"],["糖","半小勺"],["盐","半小勺"],["油","2 汤匙"]],
+ prep:["白菜帮和叶子分开：帮斜刀切薄片，叶子撕大块。","蒜切片，辣椒剪段。"],
+ steps:[["炒帮","热锅倒油，爆香蒜和辣椒，先下白菜帮大火炒 1 分钟。"],["炒叶","下白菜叶再炒 30 秒到塌软。"],["调味","加醋 2 汤匙、糖半小勺、盐半小勺，翻匀出锅。"]],
+ pit:["帮和叶一起下：帮硬叶软，必须分先后。","出水：全程大火不盖盖。","只有酸没有鲜：加半小勺糖提味。"],
+ tip:"用白菜帮的部分最脆，别全丢掉。"},
+
+{n:"蒜苔炒肉",c:"下饭菜",t:"15 分钟",lv:"零基础",m:["蒜苔","猪肉"],s:["油","盐","生抽","淀粉","姜"],
+ ing:[["蒜苔","250g"],["猪肉","150g"],["姜","2 片"],["生抽","1 汤匙"],["淀粉","1 小勺"],["盐","半小勺"],["油","3 汤匙"]],
+ prep:["蒜苔切 3cm 段，洗净沥干。","猪肉切丝，加生抽和淀粉抓匀腌 10 分钟。"],
+ steps:[["滑肉","热锅 2 汤匙油，肉丝炒到变白盛出。"],["炒蒜苔","补油下姜片，倒蒜苔中火炒 2 分钟到颜色变深、微微起皱。"],["合炒","倒回肉丝，加半小勺盐翻炒 30 秒出锅。"]],
+ pit:["蒜苔夹生：中火炒够 2 分钟，别大火猛炒。","蒜苔发黄发烂：炒过了，起皱就够。","肉老：腌过并快炒。"],
+ tip:"蒜苔不太容易入味，盐在最后放但要多翻几下。"},
+
+{n:"肉末茄子",c:"下饭菜",t:"18 分钟",lv:"零基础",m:["茄子","肉末"],s:["油","盐","生抽","老抽","蒜","葱","豆瓣酱"],
+ ing:[["茄子","2 根（约 400g）"],["肉末","150g"],["蒜","4 瓣"],["葱","1 根"],["豆瓣酱","1 汤匙"],["生抽","1 汤匙"],["老抽","半小勺"],["盐","少许"],["油","4 汤匙"]],
+ prep:["茄子切条，撒 1 小勺盐抓匀腌 10 分钟，挤掉水分（这样不吸油）。","蒜切末，葱切花。"],
+ steps:[["煎茄条","平底锅倒 3 汤匙油，中火把茄条煎到两面微黄、变软，盛出。"],["炒肉末","锅里补 1 汤匙油，下肉末中火炒到变色出油，加豆瓣酱 1 汤匙炒出红油。"],["合炒","倒回茄子，加生抽 1 汤匙、老抽半小勺，翻炒 1 分钟，撒蒜末葱花出锅。"]],
+ pit:["茄子吸油：腌过挤水 + 用平底锅煎，比油炸省油得多。","茄子发黑：切好尽快做，或泡淡盐水。","肉末结块：下锅用铲子压散。"],
+ tip:"豆瓣酱已经有咸味，盐要最后尝过再决定加不加。"},
+
+{n:"家常豆腐",c:"下饭菜",t:"15 分钟",lv:"零基础",m:["豆腐","肉末"],s:["油","盐","生抽","老抽","蒜","葱","豆瓣酱"],
+ ing:[["老豆腐","1 块（约 400g）"],["肉末","100g"],["蒜","3 瓣"],["葱","1 根"],["豆瓣酱","1 汤匙"],["生抽","1 汤匙"],["老抽","半小勺"],["油","3 汤匙"]],
+ prep:["豆腐切三角厚片，用厨房纸吸干表面水（防粘防溅油）。","蒜切末，葱切花。"],
+ steps:[["煎豆腐","平底锅倒 2 汤匙油，中火把豆腐煎到两面金黄结壳，盛出。"],["炒肉末","补油下肉末炒到变色，加豆瓣酱炒出红油。"],["烧豆腐","倒回豆腐，加生抽、老抽和 3 汤匙水，中火烧 2 分钟收汁，撒蒜末葱花出锅。"]],
+ pit:["豆腐碎：用老豆腐、少翻动、煎好一面再翻。","粘锅：锅烧热再下油，豆腐吸干水。","没入味：加一点水烧 2 分钟比干炒更入味。"],
+ tip:"一定要用老豆腐（北豆腐），嫩豆腐煎不住。"},
+
+{n:"蛋炒饭",c:"主食",t:"10 分钟",lv:"零基础",m:["米饭","鸡蛋"],s:["油","盐","葱"],
+ ing:[["隔夜米饭","2 碗"],["鸡蛋","2 个"],["葱","2 根"],["盐","半小勺"],["油","2 汤匙"]],
+ prep:["米饭最好是隔夜冷藏的，粒粒分明；现煮的饭要摊开放凉。","鸡蛋打散，葱切花。"],
+ steps:[["炒蛋","热锅倒油，蛋液下锅凝固后划成小块，盛出。"],["炒饭","锅里不用加油，直接倒米饭中火炒 2 分钟，用铲子压散炒到粒粒分开。"],["合炒","倒回鸡蛋，加半小勺盐炒匀，撒葱花出锅。"]],
+ pit:["饭团成坨：必须用冷饭，现煮饭要先摊凉。","太油：炒饭不用二次加油，蛋里带出的油够了。","蛋老：八成熟盛出，最后回锅。"],
+ tip:"没有隔夜饭就把新饭铺盘子里吹凉，急用可放冰箱冷藏 20 分钟。"},
+
+{n:"葱花饼",c:"主食",t:"25 分钟",lv:"零基础",m:["面粉","葱"],s:["油","盐"],
+ ing:[["面粉","200g"],["温水（约 60℃）","120ml"],["葱","3 根"],["盐","半小勺"],["油","适量"]],
+ prep:["面粉边加温水边搅成絮状，揉成光滑面团，盖保鲜膜醒 20 分钟。","葱切花，加半小勺盐和 1 汤匙油拌匀。"],
+ steps:[["擀开","面团擀成大薄片，铺上葱花油，从一边卷成长条，再盘成螺旋状，按扁。"],["再擀","把盘好的面团轻轻擀成圆饼（别太用力，会把层次压没）。"],["烙饼","平底锅刷薄油，中小火放饼，每面烙 2-3 分钟到金黄鼓起，出锅切块。"]],
+ pit:["饼硬：水要够（面团偏软才好），烙的时间别过长。","不起层：卷和盘的动作要轻，擀的时候别压死。","外焦里生：中小火慢烙，火大必糊。"],
+ tip:"面团醒够 20 分钟才擀得开，这一步不能省。"},
+
+{n:"番茄鸡蛋面",c:"主食",t:"15 分钟",lv:"零基础",m:["面条","番茄","鸡蛋"],s:["油","盐","葱"],
+ ing:[["面条","1 人份"],["番茄","2 个"],["鸡蛋","2 个"],["葱","1 根"],["盐","1 小勺"],["油","2 汤匙"]],
+ prep:["番茄去皮切小块，鸡蛋打散，葱切花。"],
+ steps:[["炒蛋","热锅倒油，蛋液炒成块盛出。"],["炒番茄","锅里下番茄中火炒 3 分钟出汁，加 1 小勺盐和 2 碗水煮开。"],["煮面","下面条煮 3-4 分钟（按包装时间），放鸡蛋再煮 30 秒，撒葱花出锅。"]],
+ pit:["汤太酸：加半小勺糖。","面坨：水要足，下锅后搅一下。","番茄不出汁：多炒 1 分钟或加半汤匙番茄酱。"],
+ tip:"这是最适合新手的一碗面，一锅到底不用换锅。"},
+
+{n:"阳春面",c:"主食",t:"10 分钟",lv:"零基础",m:["面条","葱"],s:["盐","生抽","香油","胡椒粉"],
+ ing:[["面条","1 人份"],["葱","2 根"],["生抽","1 汤匙"],["盐","半小勺"],["香油","几滴"],["胡椒粉","少许"]],
+ prep:["葱切花，碗里放生抽、盐、香油、胡椒粉。"],
+ steps:[["煮面","水开下面条，按包装时间煮好，捞进碗里。"],["冲汤","舀 2 汤匙煮面水倒进碗里化开调料。"],["完成","撒葱花，拌匀开吃。"]],
+ pit:["汤太咸：生抽已经有咸味，盐少放。","面粘：捞出来立刻拌。","汤没味：加一点点煮面水，味道会融合。"],
+ tip:"煮面水别倒掉，是这碗面汤底的灵魂。"},
+
+{n:"凉拌黄瓜",c:"凉菜",t:"8 分钟",lv:"零基础",m:["黄瓜"],s:["盐","醋","蒜","香油","生抽"],
+ ing:[["黄瓜","2 根"],["蒜","3 瓣"],["醋","2 汤匙"],["生抽","1 汤匙"],["盐","半小勺"],["香油","几滴"]],
+ prep:["黄瓜洗净，用刀背拍裂再切段（拍的比切的更入味），蒜切末。"],
+ steps:[["杀水","黄瓜加半小勺盐抓匀，放 5 分钟，倒掉渗出的水。"],["调味","加蒜末、醋 2 汤匙、生抽 1 汤匙、香油几滴。"],["拌匀","翻拌均匀，冷藏 10 分钟更好吃。"]],
+ pit:["出水太多：盐别放太早太久，5 分钟就够。","没味道：蒜末和醋别省。","发苦：黄瓜头尾切掉一点。"],
+ tip:"拍黄瓜比切片好吃，断面粗糙才挂得住调料。"},
+
+{n:"凉拌木耳",c:"凉菜",t:"40 分钟",lv:"零基础",m:["木耳"],s:["盐","醋","蒜","香油","生抽","干辣椒"],
+ ing:[["干木耳","1 小把"],["蒜","4 瓣"],["干辣椒","3 个"],["醋","2 汤匙"],["生抽","1 汤匙"],["盐","半小勺"],["香油","几滴"]],
+ prep:["木耳冷水泡 30 分钟，摘掉硬根撕小朵，洗净。"],
+ steps:[["焯水","开水煮 1 分钟，捞出立刻过凉水，沥干。"],["调汁","蒜末、辣椒段、醋、生抽、盐、香油放碗里搅匀。"],["拌","倒进木耳拌匀，冷藏 10 分钟入味。"]],
+ pit:["泡太久变质：冷水泡不超过 4 小时，夏天冷藏泡。","不脆：焯水后过凉水。","没味道：木耳本身无味，调料要足。"],
+ tip:"一次泡多了要沥干冷藏，别放水里过夜。"},
+
+{n:"虾仁滑蛋",c:"快手菜",t:"12 分钟",lv:"零基础",m:["虾仁","鸡蛋"],s:["油","盐","料酒","葱"],
+ ing:[["虾仁","150g"],["鸡蛋","4 个"],["葱","1 根"],["料酒","1 汤匙"],["盐","共 1 小勺"],["油","3 汤匙"]],
+ prep:["虾仁去虾线，加料酒 1 汤匙和半小勺盐抓匀腌 5 分钟。","鸡蛋打散加半小勺盐，葱切花。"],
+ steps:[["炒虾仁","热锅倒 2 汤匙油，下虾仁中火炒到变红卷曲，盛出。"],["炒蛋","补油倒蛋液，中小火等边缘凝固，用铲子轻轻推成大块。"],["合炒","蛋还有一点流动时倒回虾仁，轻轻翻 20 秒出锅，撒葱花。"]],
+ pit:["蛋炒老：中小火、八成熟就出锅。","虾仁腥：用料酒腌过，炒到全红。","蛋碎成渣：用推的方式，别来回搅。"],
+ tip:"想要嫩滑，蛋液里加 1 汤匙水或牛奶。"},
+
+{n:"鱼香肉丝",c:"下饭菜",t:"20 分钟",lv:"进阶",m:["猪肉","木耳","胡萝卜"],s:["油","盐","生抽","醋","糖","淀粉","豆瓣酱","姜","蒜","葱"],
+ ing:[["猪肉（瘦肉）","200g"],["木耳","1 小把泡发"],["胡萝卜","半根"],["姜","2 片"],["蒜","3 瓣"],["葱","2 根"],["豆瓣酱","1 汤匙"],["醋","2 汤匙"],["糖","1 汤匙"],["生抽","1 汤匙"],["淀粉","2 小勺"],["盐","少许"]],
+ prep:["肉切丝加 1 小勺淀粉、1 汤匙水抓匀腌 10 分钟。","木耳泡发切丝，胡萝卜切丝，姜蒜切末，葱切花。","碗汁：醋 2 汤匙 + 糖 1 汤匙 + 生抽 1 汤匙 + 淀粉 1 小勺 + 2 汤匙水，搅匀备用。"],
+ steps:[["滑肉","热锅 2 汤匙油，肉丝划散炒到变白盛出。"],["炒配菜","补油下姜蒜末和豆瓣酱，小火炒出红油，倒木耳丝和胡萝卜丝炒 1 分钟。"],["回锅","倒回肉丝，淋入碗汁，大火翻炒 30 秒收汁，撒葱花出锅。"]],
+ pit:["味道不对：鱼香关键是糖醋比例，糖不能省。","肉老：腌过并快炒。","汁太多：碗汁提前调好，大火收 30 秒。"],
+ tip:"碗汁提前调好，下锅一气呵成，这是鱼香菜不翻车的关键。"},
+
+{n:"宫保鸡丁",c:"下饭菜",t:"20 分钟",lv:"进阶",m:["鸡肉","花生米"],s:["油","盐","生抽","醋","糖","淀粉","干辣椒","花椒","葱","姜","蒜"],
+ ing:[["鸡胸肉","250g"],["花生米","80g"],["干辣椒","5 个"],["花椒","1 小勺"],["葱","2 根"],["姜","2 片"],["蒜","2 瓣"],["醋","2 汤匙"],["糖","1 汤匙"],["生抽","1 汤匙"],["淀粉","2 小勺"],["油","3 汤匙"]],
+ prep:["鸡肉切 1.5cm 丁，加 1 小勺淀粉、1 汤匙水抓匀腌 10 分钟。","碗汁：醋 2 汤匙 + 糖 1 汤匙 + 生抽 1 汤匙 + 淀粉 1 小勺 + 2 汤匙水搅匀。","葱切段，姜蒜切片。"],
+ steps:[["滑鸡丁","热锅 2 汤匙油，下鸡丁中火炒到变白盛出。"],["爆香料","补油下花椒和辣椒段小火炒 10 秒出香，加姜蒜片。"],["合炒","倒回鸡丁，淋碗汁大火翻 30 秒收汁，加花生米和葱段翻 10 秒出锅。"]],
+ pit:["花生米不脆：最后放，别提前下锅。","鸡丁老：腌过、中火、变白就盛出。","麻辣失衡：花椒小火炒香就够，别炒糊。"],
+ tip:"花生米用现成的熟花生米就行，不用自己炸。"},
+
+{n:"红烧肉",c:"下饭菜",t:"60 分钟",lv:"进阶",m:["五花肉"],s:["油","盐","生抽","老抽","糖","料酒","姜","葱"],
+ ing:[["五花肉","500g"],["姜","4 片"],["葱","2 根"],["冰糖","20g（或糖 1 汤匙）"],["生抽","2 汤匙"],["老抽","半汤匙"],["料酒","2 汤匙"],["油","1 汤匙"]],
+ prep:["五花肉切 3cm 方块，冷水下锅加姜片料酒，煮开后撇去浮沫，捞出温水冲净沥干（焯水去腥去血沫）。"],
+ steps:[["炒糖色","锅里放 1 汤匙油 + 冰糖，小火慢慢炒到融化变成琥珀色（约 2 分钟），别炒到发黑发苦。"],["上色","下肉块翻炒，让每块都裹上糖色，加生抽 2 汤匙、老抽半汤匙炒匀。"],["慢炖","加开水没过肉，放姜葱，大火烧开转小火盖盖炖 45 分钟。"],["收汁","开盖转大火收汁 5-8 分钟，汤汁浓稠挂住肉即可。"]],
+ pit:["糖色发苦：小火炒，琥珀色就下肉，变黑就废了。","肉硬：炖够 45 分钟，中途别加冷水。","太油腻：焯水后把肉块表面擦干，炖好可撇浮油。"],
+ tip:"加开水不加冷水，冷水一激肉会紧缩变硬。"},
+
+{n:"可乐鸡翅",c:"下饭菜",t:"30 分钟",lv:"零基础",m:["鸡翅","可乐"],s:["油","盐","生抽","姜","料酒"],
+ ing:[["鸡翅","10 个"],["可乐","1 罐（330ml）"],["姜","3 片"],["生抽","2 汤匙"],["料酒","1 汤匙"],["油","1 汤匙"]],
+ prep:["鸡翅两面各划两刀（方便入味），冷水下锅加姜片料酒焯 2 分钟，捞出冲净沥干。"],
+ steps:[["煎鸡翅","平底锅刷薄油，中火把鸡翅两面煎到金黄。"],["倒可乐","倒可乐没过鸡翅，加生抽 2 汤匙，大火烧开。"],["收汁","转中小火炖 15 分钟，再开大火收汁到浓稠裹住鸡翅，边收边翻动防粘。"]],
+ pit:["收汁糊锅：最后几分钟要一直翻动。","味道太甜：生抽别省，能中和甜味。","鸡翅不入味：划刀 + 焯水后煎，炖够时间。"],
+ tip:"用普通含糖可乐，无糖版收不出浓稠的酱汁。"},
+
+{n:"红烧鸡块",c:"下饭菜",t:"35 分钟",lv:"零基础",m:["鸡肉"],s:["油","盐","生抽","老抽","糖","料酒","姜","葱"],
+ ing:[["鸡腿肉或整鸡块","500g"],["姜","3 片"],["葱","2 根"],["生抽","2 汤匙"],["老抽","半汤匙"],["糖","1 小勺"],["料酒","2 汤匙"],["油","2 汤匙"]],
+ prep:["鸡块冷水下锅加姜片料酒焯 2 分钟，撇去浮沫，捞出冲净沥干。"],
+ steps:[["炒鸡块","热锅倒油，下鸡块中火炒到表面微黄出油。"],["调味","加生抽、老抽、糖炒匀上色，加开水没过鸡块。"],["炖煮","大火烧开转中小火炖 20 分钟，最后大火收汁 5 分钟，撒葱段出锅。"]],
+ pit:["腥味：一定要焯水，姜和料酒别省。","肉柴：中小火炖够时间，别一直大火。","汤汁不挂：最后大火收汁别急着出锅。"],
+ tip:"鸡腿肉比鸡胸肉适合红烧，炖完不柴。"},
+
+{n:"地三鲜",c:"下饭菜",t:"25 分钟",lv:"进阶",m:["土豆","茄子","青椒"],s:["油","盐","生抽","蚝油","蒜","糖"],
+ ing:[["土豆","1 个"],["茄子","1 根"],["青椒","1 个"],["蒜","4 瓣"],["生抽","1 汤匙"],["蚝油","1 汤匙"],["糖","半小勺"],["盐","少许"],["油","适量"]],
+ prep:["土豆切滚刀块，茄子切滚刀块撒盐腌 10 分钟挤水，青椒切块，蒜切末。","碗汁：生抽、蚝油、糖、半碗水搅匀。"],
+ steps:[["煎土豆","平底锅多放点油，中火把土豆块煎到金黄变软，盛出。"],["煎茄子","锅里补油，把茄块煎到表面微黄变软，盛出。"],["合炒","锅里留底油爆香蒜末，下青椒炒 30 秒，倒回土豆茄子，淋碗汁中火烧 2 分钟收汁。"]],
+ pit:["茄子吸油：腌过挤水再煎。","土豆夹生：切小块并煎够时间。","味道淡：碗汁别省，蚝油是鲜味关键。"],
+ tip:"用煎代替炸，省油很多，味道差不太多。"},
+
+{n:"干煸豆角",c:"下饭菜",t:"20 分钟",lv:"进阶",m:["豆角","肉末"],s:["油","盐","生抽","干辣椒","蒜","花椒"],
+ ing:[["豆角","400g"],["肉末","100g"],["干辣椒","5 个"],["花椒","1 小勺"],["蒜","3 瓣"],["生抽","1 汤匙"],["盐","半小勺"],["油","3 汤匙"]],
+ prep:["豆角摘去两头筋，掰成 5cm 段，洗净彻底沥干。","蒜切末，辣椒剪段。"],
+ steps:[["煸豆角","锅里放 3 汤匙油，中火下豆角慢慢煸 6-8 分钟，直到表皮起皱、颜色变深，盛出。"],
+        ["炒肉末","锅里留底油下肉末炒到变色，加花椒辣椒段小火炒香。"],["合炒","倒回豆角，加生抽 1 汤匙、盐半小勺、蒜末，翻炒 1 分钟出锅。"]],
+ pit:["豆角夹生：必须煸够时间，起皱发软才算熟；豆角不熟有毒！","油溅：豆角一定要沥干。","发苦：花椒辣椒小火炒，别炒黑。"],
+ tip:"豆角一定要彻底做熟，宁可多煸两分钟。"},
+
+{n:"红烧茄子",c:"下饭菜",t:"20 分钟",lv:"零基础",m:["茄子"],s:["油","盐","生抽","老抽","糖","蒜","葱","豆瓣酱"],
+ ing:[["茄子","2 根（约 400g）"],["蒜","4 瓣"],["葱","1 根"],["豆瓣酱","1 汤匙"],["生抽","1 汤匙"],["老抽","半小勺"],["糖","1 小勺"],["盐","少许"],["油","4 汤匙"]],
+ prep:["茄子切滚刀块，撒 1 小勺盐抓匀腌 10 分钟，挤干水分。","蒜切末，葱切花。"],
+ steps:[["煎茄子","平底锅中火倒油，把茄块煎到两面金黄变软，盛出。"],["炒酱","锅中留底油，下豆瓣酱 1 汤匙小火炒出红油，加蒜末。"],["烧茄子","倒回茄子，加生抽、老抽、糖和 3 汤匙水，中火烧 2 分钟收汁，撒葱花出锅。"]],
+ pit:["吸油：腌过挤水再煎。","发黑：切好尽快做，或泡淡盐水。","太咸：豆瓣酱和生抽都咸，盐最后尝过再加。"],
+ tip:"腌茄子这步是省油又不腻的关键，别跳过。"},
+
+{n:"土豆炖牛肉",c:"下饭菜",t:"60 分钟",lv:"进阶",m:["土豆","牛肉"],s:["油","盐","生抽","老抽","料酒","姜","葱","八角" ],
+ ing:[["牛腩或牛肉","500g"],["土豆","2 个"],["姜","4 片"],["葱","2 根"],["八角","1 个"],["生抽","2 汤匙"],["老抽","半汤匙"],["料酒","2 汤匙"],["盐","1 小勺"],["油","2 汤匙"]],
+ prep:["牛肉切块冷水下锅，加姜片料酒焯 3 分钟，撇净浮沫捞出温水冲净。","土豆切滚刀块。"],
+ steps:[["炒牛肉","热锅倒油，下牛肉块中火炒到表面微黄，加生抽、老抽、八角炒匀。"],["炖牛肉","加开水没过牛肉，大火烧开转小火炖 40 分钟。"],["加土豆","放土豆块和盐，继续炖 15 分钟到土豆软糯，大火收汁 3 分钟出锅。"]],
+ pit:["牛肉硬：小火慢炖 40 分钟以上，别急。","土豆煮散：土豆后放，炖 15 分钟就够。","汤汁太少：一次加足开水，中途别加冷水。"],
+ tip:"用高压锅的话上汽后压 20 分钟，再倒回锅里加土豆炖 10 分钟，快很多。"},
+
+{n:"香菇青菜",c:"快手菜",t:"10 分钟",lv:"零基础",m:["香菇","生菜"],s:["油","盐","蒜","蚝油"],
+ ing:[["鲜香菇","8 朵"],["生菜（或小白菜）","300g"],["蒜","3 瓣"],["蚝油","1 汤匙"],["盐","半小勺"],["油","2 汤匙"]],
+ prep:["香菇切片，生菜掰开洗净沥干，蒜切片。"],
+ steps:[["炒香菇","热锅倒油，下蒜片爆香，倒香菇片中火炒 2 分钟到变软出香。"],["加青菜","转大火下生菜，炒 30 秒到塌软。"],["调味","加蚝油 1 汤匙、盐半小勺，翻匀立刻出锅。"]],
+ pit:["青菜出水：大火快炒，别盖盖。","香菇没熟透：中火多炒 1 分钟。","太咸：蚝油有咸味，盐少放。"],
+ tip:"先炒香菇后放青菜，两种菜熟的时间不一样。"},
+
+{n:"白菜炖豆腐",c:"快手菜",t:"15 分钟",lv:"零基础",m:["白菜","豆腐"],s:["油","盐","生抽","姜","葱"],
+ ing:[["白菜","半颗（约 400g）"],["老豆腐","1 块"],["姜","2 片"],["葱","1 根"],["生抽","1 汤匙"],["盐","1 小勺"],["油","2 汤匙"]],
+ prep:["白菜帮切片、叶子撕块，豆腐切块，姜切片。"],
+ steps:[["炒白菜帮","热锅倒油，下姜片爆香，先放白菜帮中火炒 2 分钟。"],["炖","加 2 碗水烧开，下豆腐块和盐，中小火炖 5 分钟。"],["收尾","放白菜叶再煮 2 分钟，加生抽 1 汤匙，撒葱花出锅。"]],
+ pit:["豆腐碎：下锅后少翻动，用晃锅代替翻炒。","白菜帮夹生：先炒帮后放叶。","汤太淡：豆腐吸味，盐要够。"],
+ tip:"这道菜汤很好喝，可以多点水当汤菜。"},
+
+{n:"西红柿鸡蛋汤",c:"汤羹",t:"12 分钟",lv:"零基础",m:["番茄","鸡蛋"],s:["盐","香油","葱"],
+ ing:[["番茄","2 个"],["鸡蛋","2 个"],["葱","1 根"],["盐","1 小勺"],["香油","几滴"],["油","1 汤匙"]],
+ prep:["番茄去皮切小块，鸡蛋打散，葱切花。"],
+ steps:[["炒番茄","锅里 1 汤匙油，中火炒番茄 3 分钟出汁。"],["煮汤","加 3 碗水烧开，加 1 小勺盐。"],["淋蛋液","转小火，蛋液细细淋入锅中，等 10 秒再用勺子轻轻推开，撒葱花滴香油出锅。"]],
+ pit:["蛋花成坨：小火淋、细流、别马上搅。","汤太酸：加半小勺糖。","番茄不出汁：多炒 1 分钟。"],
+ tip:"淋蛋液时火要小，蛋花才漂亮又嫩。"},
+
+{n:"紫菜蛋花汤",c:"汤羹",t:"8 分钟",lv:"零基础",m:["紫菜","鸡蛋"],s:["盐","香油","葱","胡椒粉"],
+ ing:[["紫菜","1 小片"],["鸡蛋","1 个"],["葱","1 根"],["盐","半小勺"],["香油","几滴"],["胡椒粉","少许"]],
+ prep:["紫菜撕碎放碗里，葱切花，鸡蛋打散。"],
+ steps:[["烧水","锅里烧开 3 碗水。"],["淋蛋液","转小火，蛋液细流淋入，等 10 秒轻轻推开成蛋花。"],["冲碗","把开水连蛋花冲进紫菜碗里，加盐、胡椒粉、香油、葱花。"]],
+ pit:["蛋花老：小火淋，别煮太久。","紫菜有沙子：冲之前用清水快速洗一下。","太淡：紫菜本身淡，盐别太少。"],
+ tip:"在碗里冲比在锅里煮更鲜，紫菜不会被煮烂。"},
+
+{n:"冬瓜排骨汤",c:"汤羹",t:"60 分钟",lv:"零基础",m:["冬瓜","排骨"],s:["盐","姜","料酒"],
+ ing:[["排骨","400g"],["冬瓜","400g"],["姜","4 片"],["料酒","2 汤匙"],["盐","1 小勺"]],
+ prep:["排骨冷水下锅加姜片料酒焯 3 分钟，撇净浮沫捞出冲净。","冬瓜去皮切厚块。"],
+ steps:[["炖排骨","排骨放锅里加开水和姜片，大火烧开转小火炖 40 分钟。"],["加冬瓜","放冬瓜块继续炖 15 分钟到透明软烂。"],["调味","出锅前加 1 小勺盐。"]],
+ pit:["汤有腥味：排骨必须焯水，浮沫撇干净。","冬瓜煮化：后放，炖 15 分钟就够。","盐放早了肉会紧：出锅前放盐。"],
+ tip:"盐一定最后放，这是炖汤好喝的关键。"},
+
+{n:"菠菜豆腐汤",c:"汤羹",t:"12 分钟",lv:"零基础",m:["菠菜","豆腐"],s:["盐","香油","姜"],
+ ing:[["菠菜","300g"],["嫩豆腐","1 盒"],["姜","2 片"],["盐","1 小勺"],["香油","几滴"]],
+ prep:["菠菜洗净切段，开水焯 30 秒捞出（去草酸），豆腐切小块。"],
+ steps:[["煮汤","锅里烧开 3 碗水，放姜片和豆腐块，中小火煮 3 分钟。"],["下菠菜","放菠菜煮 1 分钟，加盐调味。"],["出锅","滴几滴香油即可。"]],
+ pit:["菠菜涩口：一定焯水去草酸。","豆腐碎：轻轻晃动锅，别用铲子搅。","煮太久菠菜发黄：下锅 1 分钟就够。"],
+ tip:"菠菜焯完水别挤出水分，直接下锅。"},
+
+{n:"玉米排骨汤",c:"汤羹",t:"70 分钟",lv:"零基础",m:["玉米","排骨"],s:["盐","姜","料酒"],
+ ing:[["排骨","400g"],["玉米","2 根"],["姜","4 片"],["料酒","2 汤匙"],["盐","1 小勺"]],
+ prep:["排骨焯水去血沫，玉米切段。"],
+ steps:[["炖排骨","排骨加开水、姜片、料酒，大火烧开转小火炖 40 分钟。"],["加玉米","放玉米段继续炖 20 分钟。"],["调味","出锅前 5 分钟加盐。"]],
+ pit:["汤腥：排骨焯水、浮沫撇净。","玉米生：炖够 20 分钟。","汤太油：炖好撇去表面浮油。"],
+ tip:"玉米的甜味会自然融进汤里，不用加糖。"},
+
+{n:"蒜蓉粉丝蒸虾",c:"水产",t:"20 分钟",lv:"进阶",m:["虾","粉丝"],s:["油","盐","生抽","蒜","葱","料酒"],
+ ing:[["大虾","10 只"],["粉丝","1 小把"],["蒜","6 瓣"],["葱","1 根"],["生抽","2 汤匙"],["料酒","1 汤匙"],["盐","少许"],["油","2 汤匙"]],
+ prep:["粉丝温水泡 10 分钟，铺盘底。","虾开背去虾线，用料酒和少许盐腌 5 分钟，摆在粉丝上。","蒜切末，一半用油小火炒香，和另一半生蒜末混合。"],
+ steps:[["铺蒜蓉","把混合蒜蓉均匀铺在虾背上。"],["上锅蒸","水开后上锅，大火蒸 6-8 分钟（虾变红卷曲即可）。"],["调味","出锅淋 2 汤匙生抽，撒葱花，浇 1 勺热油激香。"]],
+ pit:["虾老：蒸 6-8 分钟就够，别超过 10 分钟。","粉丝没味：泡软后铺底，蒸的时候会吸汤汁。","蒜发苦：炒香那半小火，别炒黄。"],
+ tip:"一半熟蒜一半生蒜，香味层次最好。"},
+
+{n:"油焖大虾",c:"水产",t:"20 分钟",lv:"进阶",m:["虾"],s:["油","盐","生抽","糖","料酒","姜","葱","番茄酱"],
+ ing:[["大虾","500g"],["姜","3 片"],["葱","2 根"],["生抽","2 汤匙"],["糖","1 汤匙"],["料酒","1 汤匙"],["番茄酱","1 汤匙"],["油","3 汤匙"]],
+ prep:["虾剪去须和虾枪，开背去虾线，洗净沥干。"],
+ steps:[["煎虾","热锅倒 3 汤匙油，中火把虾煎到两面通红、虾壳微脆，盛出。"],["炒酱","锅里留油下姜葱爆香，加番茄酱 1 汤匙炒出红油。"],["焖煮","倒回虾，加料酒、生抽、糖和 3 汤匙水，中火焖 5 分钟收汁，撒葱段出锅。"]],
+ pit:["虾老：焖 5 分钟就够。","腥味：虾线一定去掉。","汁不挂：最后大火收 1 分钟。"],
+ tip:"番茄酱是上色和复合味的关键，别省。"},
+
+{n:"清蒸鲈鱼",c:"水产",t:"25 分钟",lv:"进阶",m:["鲈鱼"],s:["盐","生抽","料酒","姜","葱","油"],
+ ing:[["鲈鱼","1 条（约 600g）"],["姜","5 片"],["葱","3 根"],["料酒","1 汤匙"],["生抽","3 汤匙"],["盐","半小勺"],["油","3 汤匙"]],
+ prep:["鱼处理干净，两面各划三刀，用料酒和盐抹匀腌 10 分钟。","姜切片，葱一部分切丝泡水，一部分打结塞鱼肚。"],
+ steps:[["上锅蒸","水完全烧开后放鱼，大火蒸 8-10 分钟（看鱼大小），关火再虚蒸 2 分钟。"],["倒掉腥水","取出鱼，把盘里的蒸鱼汤汁倒掉，拣掉姜葱。"],["激香","重新铺上姜丝葱丝，淋 3 汤匙生抽，浇 3 汤匙热油激香。"]],
+ pit:["鱼老：蒸够 8-10 分钟就关火，别超时。","腥味重：蒸完倒掉盘里的水，这一步很重要。","肉散：蒸好别反复翻动。"],
+ tip:"水开后再上锅、蒸完倒掉腥水，是清蒸鱼不腥的两大关键。"},
+
+{n:"火腿肠炒蛋",c:"快手菜",t:"8 分钟",lv:"零基础",m:["火腿肠","鸡蛋"],s:["油","盐","葱"],
+ ing:[["火腿肠","3 根"],["鸡蛋","3 个"],["葱","1 根"],["盐","少许"],["油","2 汤匙"]],
+ prep:["火腿肠斜刀切薄片（斜切面积大，更容易煎香），鸡蛋打散加一点点盐，葱切花。"],
+ steps:[["煎火腿肠","平底锅放 1 汤匙油，中火下火腿肠片煎 1 分钟，煎到边缘微焦、卷起来，盛出。"],["炒蛋","锅里补 1 汤匙油，倒蛋液，等边缘凝固后大块推散，炒到八成熟。"],["合炒","倒回火腿肠翻炒 20 秒，撒葱花出锅。"]],
+ pit:["火腿肠已经熟了，加热太久会变硬发干，最后回锅 20 秒就够。","火腿肠本身有咸味，盐只需一点点，尝过再决定加不加。","蛋别炒到全凝固，八成熟口感最嫩。"],
+ tip:"想更下饭可以加半汤匙生抽，但别再加盐了。"},
+
+{n:"火腿肠炒青椒",c:"快手菜",t:"8 分钟",lv:"零基础",m:["火腿肠","青椒"],s:["油","盐","蒜"],
+ ing:[["火腿肠","3 根"],["青椒","3 个"],["蒜","3 瓣"],["盐","少许"],["油","2 汤匙"]],
+ prep:["火腿肠斜切薄片，青椒去籽切块，蒜切片。"],
+ steps:[["煎火腿肠","热锅 1 汤匙油，中火把火腿肠片煎到边缘微焦，盛出。"],["炒青椒","补 1 汤匙油，下蒜片爆香，大火倒青椒块炒 1 分钟到微微变软。"],["合炒","倒回火腿肠，加一点点盐翻 20 秒出锅。"]],
+ pit:["青椒炒太久会发黄出汤，大火 1 分钟就够。","火腿肠不用炒太久，会变硬。","盐一定要少，火腿肠已经很咸。"],
+ tip:"青椒选薄皮的辣度低、更脆，新手更好接受。"},
+
+{n:"火腿肠炒饭",c:"主食",t:"10 分钟",lv:"零基础",m:["火腿肠","米饭","鸡蛋"],s:["油","盐","葱"],
+ ing:[["火腿肠","3 根"],["隔夜米饭","2 碗"],["鸡蛋","2 个"],["葱","2 根"],["盐","少许"],["油","2 汤匙"]],
+ prep:["火腿肠切小丁，鸡蛋打散，葱切花。米饭用隔夜冷藏的，粒粒分明。"],
+ steps:[["炒蛋","热锅倒油，蛋液下锅凝固后划成小块，盛出。"],["炒火腿丁","锅里不用加油，下火腿肠丁中火炒 30 秒到微微焦香。"],["炒饭","倒米饭中火炒 2 分钟压散，倒回鸡蛋，加一点点盐炒匀，撒葱花出锅。"]],
+ pit:["用热饭会粘成坨，一定要冷饭。","火腿肠有咸味，盐最后尝过再加。","火腿丁别炒太久，焦香就够，炒硬了口感差。"],
+ tip:"没有隔夜饭就把新饭摊开吹凉，或冷藏 20 分钟，效果差不多。"},
+
+{n:"腊肠炒蒜苔",c:"下饭菜",t:"15 分钟",lv:"零基础",m:["腊肠","蒜苔"],s:["油","盐","料酒","蒜"],
+ ing:[["腊肠","2 根"],["蒜苔","250g"],["蒜","3 瓣"],["料酒","1 汤匙"],["盐","少许"],["油","2 汤匙"]],
+ prep:["腊肠上锅蒸 10 分钟（或开水煮 5 分钟）到变软，再切薄片；直接切会很硬。蒜苔切 3cm 段，蒜切片。"],
+ steps:[["煸腊肠","锅里少放 1 汤匙油（腊肠会出油），中火下腊肠片煸 1 分钟到透明出香。"],["炒蒜苔","倒蒜苔和蒜片，中火炒 2 分钟到颜色变深、微微起皱。"],["调味","沿锅边淋 1 汤匙料酒，翻匀出锅，盐尝过再决定。"]],
+ pit:["腊肠不蒸直接切，又硬又切不动，这步别省。","腊肠很咸，一般不用再加盐。","蒜苔要炒到起皱才熟，别大火外焦里生。"],
+ tip:"腊肠煸出的油很香，锅里油要少放，不然会腻。"},
+
+{n:"腊味煲仔饭",c:"主食",t:"35 分钟",lv:"进阶",m:["腊肠","米饭"],s:["油","生抽","葱"],
+ ing:[["腊肠","2 根"],["大米","1 杯（约 150g）"],["生抽","2 汤匙"],["葱","2 根"],["油","1 汤匙"]],
+ prep:["大米淘洗干净，加水（米:水≈1:1.2）浸泡 20 分钟。腊肠蒸 10 分钟切薄片，葱切花。"],
+ steps:[["煮饭","米和水放进电饭煲或砂锅，按正常煮饭程序开始。"],["铺腊肠","煮到还剩 10 分钟时开盖，铺上腊肠片，滴 1 汤匙油，盖盖继续焖完。"],["焖锅巴","跳闸后再焖 10 分钟；砂锅版可沿锅边淋一圈油小火再焗 3 分钟，底部会结锅巴。"],["调味","淋 2 汤匙生抽，撒葱花，拌匀开吃。"]],
+ pit:["水别放多，煲仔饭要偏硬的口感，水多了就成粥了。","腊肠别一开始就放，煮太久会油腻、香味流失。","砂锅焗锅巴时一定小火，大火必糊。"],
+ tip:"没有砂锅用电饭煲也能做，只是没有锅巴，味道一样好。"},
+
+{n:"腊肠炒西兰花",c:"快手菜",t:"12 分钟",lv:"零基础",m:["腊肠","西兰花"],s:["油","盐","蒜","蚝油"],
+ ing:[["腊肠","2 根"],["西兰花","1 颗"],["蒜","3 瓣"],["蚝油","1 汤匙"],["盐","少许"],["油","2 汤匙"]],
+ prep:["腊肠蒸 10 分钟切薄片；西兰花切小朵淡盐水泡 5 分钟洗净；蒜切片。"],
+ steps:[["焯西兰花","开水加半小勺盐和几滴油，下西兰花焯 90 秒捞出沥干。"],["煸腊肠","锅里 1 汤匙油，中火下腊肠片煸 1 分钟出香。"],["合炒","倒西兰花和蒜片，大火炒 30 秒，加蚝油翻匀出锅，盐尝过再加。"]],
+ pit:["西兰花焯完别久炒，会发黄变烂。","腊肠要先蒸软再切。","腊肠咸，盐和蚝油都要克制。"],
+ tip:"腊肠的油脂裹在西兰花上特别香，这道菜不用加太多调料。"}
+];
+
+/* ============ 状态 ============ */
+const KEY="recipe_tool_v1";
+let state={sel:new Set(),fav:new Set(),cart:new Set(),filter:"all",q:"",current:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");
+  if(Array.isArray(s.sel))s.sel.forEach(x=>state.sel.add(x));
+  if(Array.isArray(s.fav))s.fav.forEach(x=>state.fav.add(x));
+  if(Array.isArray(s.cart))s.cart.forEach(x=>state.cart.add(x));
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({
+  sel:[...state.sel],fav:[...state.fav],cart:[...state.cart]}));}catch(e){}}
+
+/* 初始化：调料默认勾选（只在新用户时） */
+if(!localStorage.getItem(KEY)){SEASONINGS.forEach(x=>state.sel.add(x));save();}
+
+/* ============ 渲染食材选择 ============ */
+function renderGroups(){
+  const box=document.getElementById("groups");
+  box.innerHTML=Object.entries(GROUPS).map(([g,arr])=>`
+    <div class="grp">
+      <div class="grp-t">${g}${SEASONINGS.has(arr[0])?'（默认已选）':''}</div>
+      <div class="chips">${arr.map(x=>`<div class="chip ${SEASONINGS.has(x)?'season':''} ${state.sel.has(x)?'on':''}" data-ing="${x}">${x}</div>`).join("")}</div>
+    </div>`).join("");
+  box.querySelectorAll(".chip").forEach(el=>el.addEventListener("click",()=>{
+    const x=el.dataset.ing;
+    if(state.sel.has(x))state.sel.delete(x);else state.sel.add(x);
+    save();renderGroups();renderSelected();renderResults();
+  }));
+  document.getElementById("selCount").textContent=state.sel.size;
+}
+function renderSelected(){
+  const arr=[...state.sel];
+  document.getElementById("selectedList").innerHTML=arr.length
+    ? arr.map(x=>`<span class="tag ${SEASONINGS.has(x)?'season':''}">${x}<b data-del="${x}">×</b></span>`).join("")
+    : '<span style="color:var(--muted);font-size:13px">还没选食材，先点上面的食材吧</span>';
+  document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    state.sel.delete(b.dataset.del);save();renderGroups();renderSelected();renderResults();
+  }));
+}
+
+/* ============ 匹配 ============ */
+function match(r){
+  const need=[...r.m,...r.s];
+  const miss=need.filter(x=>!state.sel.has(x));
+  return {r,miss,level:miss.length===0?0:(miss.length<=2?1:2)};
+}
+function cardHTML(o){
+  const {r,miss,level}=o;
+  const used=r.m.filter(x=>state.sel.has(x));
+  return `<div class="card" data-open="${r.n}">
+    <div class="top"><div><h4>${r.n}</h4>
+      <div class="meta">${r.c} · ${r.t} · ${r.lv}</div></div>
+      <div class="star ${state.fav.has(r.n)?'on':''}" data-fav="${r.n}" title="收藏">${state.fav.has(r.n)?'★':'☆'}</div>
+    </div>
+    <div class="used">用到：${used.join('、')||'—'}</div>
+    ${level===1?`<div class="miss">还差：<b>${miss.join('、')}</b></div>
+      <button class="addmiss" data-addmiss="${miss.join(',')}">＋ 加入购物清单</button>`:''}
+  </div>`;
+}
+function renderResults(){
+  let list=R.map(match);
+  const q=state.q.trim();
+  if(q)list=list.filter(o=>o.r.n.includes(q)||o.r.c.includes(q)||o.r.m.some(x=>x.includes(q)));
+  const perfect=list.filter(o=>o.level===0);
+  const near=list.filter(o=>o.level===1);
+  const hasMain=[...state.sel].some(x=>!SEASONINGS.has(x));
+  if(!hasMain && state.filter!=="fav"){perfect.length=0;near.length=0;}
+  if(state.filter==="perfect"){document.getElementById("gridNear").innerHTML="";}
+  else document.getElementById("gridNear").innerHTML=near.map(cardHTML).join("");
+  if(state.filter==="near"){document.getElementById("gridPerfect").innerHTML="";}
+  else document.getElementById("gridPerfect").innerHTML=perfect.map(cardHTML).join("");
+  if(state.filter==="fav"){
+    const f=list.filter(o=>state.fav.has(o.r.n));
+    document.getElementById("gridPerfect").innerHTML=f.map(cardHTML).join("");
+    document.getElementById("gridNear").innerHTML="";
+    document.querySelector(".result-head h3").textContent="我的收藏";
+  }else{
+    document.querySelector(".result-head h3").textContent="✓ 现在就能做";
+  }
+  const shown=perfect.length+near.length;
+  document.getElementById("resultCount").textContent=`共 ${shown} 道菜 · 可做 ${perfect.length} 道`;
+  const eb=document.getElementById("emptyBox");
+  const vis=document.querySelectorAll(".card").length;
+  eb.innerHTML=vis?"":`<div class="empty">${hasMain?"没有匹配的菜。试着多选几样食材，或者清空搜索框。":"先在上面勾几样食材（比如番茄 + 鸡蛋），这里就会出现能做的菜。"}</div>`;
+  document.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",e=>{
+    if(e.target.dataset.fav)return;
+    openModal(e.target.dataset.addmiss?null:el.dataset.open);
+  }));
+  document.querySelectorAll("[data-fav]").forEach(el=>el.addEventListener("click",e=>{
+    e.stopPropagation();const n=el.dataset.fav;
+    if(state.fav.has(n))state.fav.delete(n);else state.fav.add(n);
+    save();renderResults();
+  }));
+  document.querySelectorAll("[data-addmiss]").forEach(el=>el.addEventListener("click",e=>{
+    e.stopPropagation();el.dataset.addmiss.split(",").forEach(x=>state.cart.add(x));
+    save();renderCart();
+    el.textContent="✓ 已加入";el.style.borderStyle="solid";
+  }));
+}
+
+/* ============ 详情弹窗 ============ */
+function openModal(n){
+  const r=R.find(x=>x.n===n);if(!r)return;
+  state.current=n;
+  document.getElementById("mTitle").textContent=r.n;
+  document.getElementById("mMeta").textContent=`${r.c} · 用时 ${r.t} · 难度 ${r.lv} · 零基础手把手`;
+  document.getElementById("mBody").innerHTML=`
+    <div class="m-block">
+      <h3><em>1</em> 准备用料</h3>
+      <div class="ing-table">${r.ing.map(i=>`<div class="ing-item"><span>${i[0]}</span><span>${i[1]}</span></div>`).join("")}</div>
+    </div>
+    <div class="m-block">
+      <h3><em>2</em> 动手之前（处理食材）</h3>
+      <ul class="prep">${r.prep.map(p=>`<li>${p}</li>`).join("")}</ul>
+    </div>
+    <div class="m-block">
+      <h3><em>3</em> 一步一步做</h3>
+      ${r.steps.map((s,i)=>`<div class="step"><div class="no">${i+1}</div><div>
+        <div class="st">${s[0]}</div><div class="sd">${s[1]}</div></div></div>`).join("")}
+    </div>
+    <div class="m-block">
+      <h3><em>4</em> 新手最容易翻车的地方</h3>
+      ${r.pit.map(p=>`<div class="pit">${p}</div>`).join("")}
+    </div>
+    <div class="m-block">
+      <h3><em>5</em> 一个小窍门</h3>
+      <div class="tipbox">${r.tip}</div>
+    </div>`;
+  document.getElementById("btnFav").textContent=state.fav.has(n)?"★ 已收藏":"☆ 收藏";
+  document.getElementById("mask").classList.add("show");
+  document.body.style.overflow="hidden";
+}
+function closeModal(){document.getElementById("mask").classList.remove("show");document.body.style.overflow="";}
+
+/* ============ 购物清单 ============ */
+function renderCart(){
+  const box=document.getElementById("cartList");
+  const arr=[...state.cart];
+  document.getElementById("cartNum").textContent=arr.length;
+  document.getElementById("cartPanel").style.display=arr.length?"block":"none";
+  box.innerHTML=arr.length?arr.map(x=>`<span class="cart-item">${x}<b data-cart="${x}">×</b></span>`).join(""):"";
+  document.querySelectorAll("[data-cart]").forEach(b=>b.addEventListener("click",()=>{
+    state.cart.delete(b.dataset.cart);save();renderCart();
+  }));
+}
+
+/* ============ 事件 ============ */
+document.getElementById("mask").addEventListener("click",e=>{if(e.target.id==="mask")closeModal();});
+document.getElementById("btnClose").addEventListener("click",closeModal);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+document.getElementById("btnFav").addEventListener("click",()=>{
+  const n=state.current;if(!n)return;
+  if(state.fav.has(n))state.fav.delete(n);else state.fav.add(n);
+  save();document.getElementById("btnFav").textContent=state.fav.has(n)?"★ 已收藏":"☆ 收藏";renderResults();
+});
+document.getElementById("search").addEventListener("input",e=>{state.q=e.target.value;renderResults();});
+document.querySelectorAll("#filterSeg button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#filterSeg button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");state.filter=b.dataset.f;renderResults();
+  document.querySelectorAll(".result-head h3").forEach((h,i)=>{
+    h.textContent=i===0?"✓ 现在就能做":"＋ 还差 1-2 样";
+  });
+  if(state.filter==="fav")document.querySelector(".result-head h3").textContent="我的收藏";
+}));
+document.getElementById("btnClear").addEventListener("click",()=>{
+  state.sel.clear();save();renderGroups();renderSelected();renderResults();
+});
+document.getElementById("btnRandom").addEventListener("click",()=>{
+  const可做=R.filter(r=>match(r).level===0);
+  const pool=可做.length?可做:R.filter(r=>match(r).level<=1);
+  if(!pool.length){alert("还没选出能做的菜，先多选几样食材吧");return;}
+  openModal(pool[Math.floor(Math.random()*pool.length)].n);
+});
+document.getElementById("btnCart").addEventListener("click",()=>{
+  document.getElementById("cartPanel").scrollIntoView({behavior:"smooth",block:"center"});
+});
+document.getElementById("btnCartClear").addEventListener("click",()=>{
+  state.cart.clear();save();renderCart();
+});
+document.getElementById("btnCartAddSel").addEventListener("click",()=>{
+  R.map(match).filter(o=>o.level===1).forEach(o=>o.miss.forEach(x=>state.cart.add(x)));
+  save();renderCart();
+});
+
+renderGroups();renderSelected();renderResults();renderCart();
+</script>
+</body>
+</html>
