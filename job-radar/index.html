@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>招聘雷达 · BOSS 岗位筛选</title>
+<style>
+:root{--red:#c62828;--red-dark:#9f1d1d;--bg:#f5f6f8;--card:#fff;--line:#e3e6ea;--text:#1f2328;--muted:#6b7280;--blue:#1565c0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+header{background:var(--red);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.5px}
+header .sub{opacity:.85;font-size:12px;margin-left:12px;font-weight:400}
+.status{display:flex;gap:8px;align-items:center}
+.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:3px 11px;font-size:12px}
+.pill.bad{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.45)}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 12px;font-weight:600;color:var(--red-dark)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px 16px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=number],select{width:100%;height:32px;border:1px solid #d5d9de;border-radius:6px;padding:0 8px;background:#fff;color:var(--text);font-size:13px;outline:none}
+input:focus,select:focus{border-color:var(--red)}
+.chk{display:flex;align-items:center;gap:7px;height:32px;font-size:13px;color:var(--text)}
+.chk input{width:15px;height:15px;accent-color:var(--red)}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 15px;font-size:13px;cursor:pointer;color:var(--text)}
+button:hover{border-color:var(--red);color:var(--red)}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button.primary:hover{background:var(--red-dark);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.banner{display:none;background:#fff4f4;border:1px solid #f3c7c7;color:#9f1d1d;border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.banner.show{display:block}
+.progress{display:none;margin-top:12px}
+.progress.show{display:block}
+.bar{height:6px;background:#eceef1;border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;width:12%;background:var(--red);transition:width .3s}
+.msg{font-size:12px;color:var(--muted);margin-top:5px}
+.summary{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
+.summary b{color:var(--text);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;background:#fafafa;border-bottom:1px solid var(--line);padding:9px 8px;color:var(--muted);font-weight:500;white-space:nowrap}
+td{border-bottom:1px solid #f0f1f3;padding:9px 8px;vertical-align:middle}
+tr:hover td{background:#fffafa}
+.tag{display:inline-block;background:#f4f5f7;border-radius:4px;padding:1px 6px;margin:1px 3px 1px 0;font-size:11px;color:#4b5563}
+.tag.ok{background:#fdecec;color:var(--red)}
+.score{font-weight:600;color:var(--red)}
+.lv{font-size:11px;color:var(--muted)}
+.jobtitle{color:var(--blue);cursor:pointer;text-decoration:none}
+.jobtitle:hover{text-decoration:underline}
+select.st,input.note{width:92px;height:26px;font-size:11.5px;border:1px solid #d9dde2;border-radius:4px;padding:0 5px;background:#fff;color:var(--text)}
+input.note{width:110px}
+.dim{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:36px 0}
+.drawer{position:fixed;top:0;right:0;width:min(520px,94vw);height:100%;background:#fff;border-left:1px solid var(--line);box-shadow:-6px 0 24px rgba(0,0,0,.08);transform:translateX(105%);transition:transform .22s;z-index:20;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.dhead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:start;gap:12px}
+.dhead h3{margin:0;font-size:15px}
+.dbody{padding:18px 20px;overflow:auto;flex:1}
+.dfoot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dfoot a{color:var(--blue)}
+.meta{font-size:12px;color:var(--muted);margin:4px 0 14px}
+.jd{white-space:pre-wrap;font-size:13px;line-height:1.75}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.25);display:none;z-index:19}
+.mask.show{display:block}
+.footnote{font-size:11.5px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>招聘雷达 <span class="sub">BOSS 直聘 · 广州产品运营岗位筛选</span></h1></div>
+  <div class="status"><span class="pill" id="pillService">服务检测中</span><span class="pill" id="pillCdp">浏览器检测中</span></div>
+</header>
+
+<div class="wrap">
+  <div class="banner" id="banner"></div>
+
+  <div class="card">
+    <h2>筛选条件</h2>
+    <div class="grid">
+      <div><label>职位关键词</label><input type="text" id="keyword" value="产品运营"></div>
+      <div><label>城市</label><select id="city"><option>广州</option><option>深圳</option><option>北京</option><option>上海</option><option>杭州</option><option>成都</option><option>武汉</option><option>南京</option><option>东莞</option><option>佛山</option></select></div>
+      <div><label>薪资下限（K，按区间上限判断）</label><input type="number" id="salaryMin" value="7" min="0" step="1"></div>
+      <div><label>经验</label><select id="experience"><option value="2">1-3 年（严格）</option><option value="3">放宽到 3-5 年</option><option value="99">不限</option></select></div>
+      <div><label>学历上限</label><select id="education"><option value="3">本科</option><option value="2">大专</option><option value="99">不限</option></select></div>
+      <div><label>发布时间</label><select id="days"><option value="3">近 3 天</option><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="365">全部</option></select></div>
+      <div><label>公司规模</label><select id="companySize"><option>不限</option><option>0-20人</option><option>20-99人</option><option>100-499人</option><option>500-999人</option><option>10000人以上</option></select></div>
+      <div><label>行业</label><select id="industry"><option>不限</option><option>互联网</option><option>电子商务</option><option>游戏</option><option>教育</option><option>金融</option><option>广告</option><option>医疗</option></select></div>
+      <div><label>抓取页数</label><select id="pages"><option value="1">1 页（约 30 条）</option><option value="2">2 页（约 60 条）</option><option value="3" selected>3 页（约 100 条）</option><option value="5">5 页</option><option value="8">8 页</option></select></div>
+      <div><label>休息日</label><div class="chk"><input type="checkbox" id="weekend" checked><label for="weekend" style="margin:0">仅看明确写「双休」</label></div></div>
+      <div><label>关键词匹配</label><div class="chk"><input type="checkbox" id="expand" checked><label for="expand" style="margin:0">扩展运营类同义词</label></div></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="btnSearch">开始搜索</button>
+      <button id="btnLogin">打开 BOSS 登录页</button>
+      <button id="btnStop" disabled>停止</button>
+      <button id="btnExport">导出 Excel（CSV）</button>
+      <button id="btnClear">清空结果</button>
+      <span class="dim" id="lastTime"></span>
+    </div>
+    <div class="progress" id="progress"><div class="bar"><i id="barFill"></i></div><div class="msg" id="msg">准备中…</div></div>
+    <div class="footnote">匹配度是工具根据双休 / 薪资 / 经验 / 学历 / 时效计算的推断值，不是平台数据。勾选「仅看明确双休」时，工具会逐条打开岗位详情页核对福利，约每条 1 秒，因此搜索会更慢；BOSS 页面不支持的筛选项在本地二次过滤。</div>
+  </div>
+
+  <div class="card">
+    <h2>岗位结果</h2>
+    <div class="summary" id="summary"></div>
+    <div id="tableBox"><div class="empty">还没有结果，设置好条件后点「开始搜索」</div></div>
+  </div>
+</div>
+
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead"><div><h3 id="dTitle">岗位详情</h3><div class="meta" id="dMeta"></div></div><button id="dClose">关闭</button></div>
+  <div class="dbody"><div class="jd" id="dJd">加载中…</div></div>
+  <div class="dfoot">
+    <select class="st" id="dStatus"><option>待投</option><option>已投</option><option>面试</option><option>已拒</option></select>
+    <input class="note" id="dNote" placeholder="备注">
+    <a id="dLink" href="#" target="_blank" rel="noopener">打开原始岗位页</a>
+  </div>
+</aside>
+
+<script>
+var KEY_JOBS='jobRadar_jobs_v1', KEY_FILTERS='jobRadar_filters_v1';
+var jobs=[], activeJob=null, fields=['keyword','city','salaryMin','experience','education','days','companySize','industry','pages','weekend','expand'];
+var API_BASE=(location.protocol==='file:'||/^(127\.0\.0\.1|localhost)$/.test(location.hostname))?'':'http://127.0.0.1:7798';
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{var x=localStorage.getItem(k);return x?JSON.parse(x):d}catch(e){return d}}
+
+function banner(text){
+  var b=$('banner');
+  if(text){b.textContent=text;b.className='banner show'}else{b.className='banner';b.textContent=''}
+}
+
+async function api(path,opt){
+  var r=await fetch(API_BASE+path,opt);
+  var t=await r.text();
+  if(!t) throw new Error('服务返回空内容：'+path);
+  try{return JSON.parse(t)}catch(e){throw new Error('返回内容不是 JSON：'+t.slice(0,120))}
+}
+
+async function ping(){
+  try{
+    var s=await api('/api/ping');
+    $('pillService').textContent='本地服务 正常';$('pillService').className='pill';
+    $('pillCdp').textContent=s.cdp?'浏览器调试 已连接':'浏览器调试 未连接';
+    $('pillCdp').className=s.cdp?'pill':'pill bad';
+    if(!s.cdp) banner('未检测到 Edge 调试端口 9222。请先双击「启动调试浏览器.bat」并在 Edge 里登录 BOSS直聘，再回来搜索。');
+    else banner('');
+  }catch(e){
+    $('pillService').textContent='本地服务 不可用';$('pillService').className='pill bad';
+    $('pillCdp').textContent='浏览器 未检测';$('pillCdp').className='pill bad';
+    banner('后端不可用：请双击「启动工具.bat」启动本地服务后再使用本面板。');
+  }
+}
+
+function readFilters(){
+  var q={};
+  fields.forEach(function(f){
+    var el=$(f);
+    q[f]=(el.type==='checkbox')?el.checked:el.value;
+  });
+  store(KEY_FILTERS,q);
+  return q;
+}
+
+function restoreFilters(){
+  var q=load(KEY_FILTERS,null);if(!q)return;
+  fields.forEach(function(f){
+    var el=$(f);if(q[f]===undefined)return;
+    if(el.type==='checkbox')el.checked=!!q[f];else el.value=q[f];
+  });
+}
+
+function statusOf(j){
+  var m=load(KEY_JOBS,{});
+  return m&&m[j._key]||{status:'待投',note:''};
+}
+function saveStatus(key,obj){
+  var m=load(KEY_JOBS,{});m[key]=obj;store(KEY_JOBS,m);
+}
+
+function render(){
+  var box=$('tableBox');
+  if(!jobs.length){box.innerHTML='<div class="empty">'+(load(KEY_JOBS,{})&&Object.keys(load(KEY_JOBS,{})).length?'结果已清空':'还没有结果，设置好条件后点「开始搜索」')+'</div>';return}
+  var s=$('summary');
+  s.innerHTML='<span>共 <b>'+jobs.length+'</b> 条</span><span>平均分 <b>'+Math.round(jobs.reduce(function(a,j){return a+j.score},0)/jobs.length)+'</b></span><span>高匹配 <b>'+jobs.filter(function(j){return j.level==='高'}).length+'</b></span><span>点击职位名看详情</span>';
+  var h='<table><thead><tr><th>匹配</th><th>职位</th><th>公司</th><th>薪资</th><th>地点</th><th>经验/学历</th><th>发布</th><th>福利</th><th>投递状态</th><th>备注</th></tr></thead><tbody>';
+  jobs.forEach(function(j,i){
+    var st=statusOf(j);
+    var tags=(j.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('');
+    h+='<tr><td><span class="score">'+j.score+'</span><div class="lv">'+j.level+'</div></td>'+
+      '<td><a class="jobtitle" data-i="'+i+'">'+esc(j.title)+'</a><div class="lv">'+esc(j.source||'')+'</div></td>'+
+      '<td>'+esc(j.company)+'<div class="lv">'+esc(j.companyInfo||'')+'</div></td>'+
+      '<td>'+esc(j.salary)+'</td><td>'+esc(j.area)+'</td><td>'+esc(j.exp)+' / '+esc(j.edu)+'</td>'+
+      '<td>'+esc(j.publish)+(j.publishDays===null?'':'<div class="lv">'+j.publishDays+'天前</div>')+'</td>'+
+      '<td>'+(j.weekend==='明确双休'?'<span class="tag ok">双休</span>':'')+tags+'</td>'+
+      '<td><select class="st" data-st="'+esc(j._key)+'">'+['待投','已投','面试','已拒'].map(function(x){return '<option'+(x===st.status?' selected':'')+'>'+x+'</option>'}).join('')+'</select></td>'+
+      '<td><input class="note" data-note="'+esc(j._key)+'" value="'+esc(st.note)+'" placeholder="备注"></td></tr>';
+  });
+  box.innerHTML=h+'</tbody></table>';
+  box.querySelectorAll('.jobtitle').forEach(function(a){a.onclick=function(){openDetail(jobs[Number(a.dataset.i)])}});
+  box.querySelectorAll('select.st').forEach(function(s){s.onchange=function(){var o=statusOf({_key:s.dataset.st});o.status=s.value;saveStatus(s.dataset.st,o)}});
+  box.querySelectorAll('input.note').forEach(function(n){n.onchange=function(){var o=statusOf({_key:n.dataset.note});o.note=n.value;saveStatus(n.dataset.note,o)}});
+}
+
+function openDetail(j){
+  activeJob=j;
+  $('drawer').classList.add('open');$('mask').classList.add('show');
+  $('dTitle').textContent=j.title||'岗位详情';
+  $('dMeta').textContent=[j.company,j.salary,j.area,j.exp,j.edu,j.publish].filter(Boolean).join(' · ');
+  $('dJd').textContent='加载中…';
+  var link=j.url||('#');
+  $('dLink').href=link;
+  var st=statusOf(j);$('dStatus').value=st.status;$('dNote').value=st.note;
+  api('/api/detail?securityId='+encodeURIComponent(j.securityId||'')).then(function(d){
+    if(d&&d.ok){$('dJd').textContent=(d.desc||'页面未返回详细描述')+'\n\n公司：'+(d.companyInfo||'未公开')}
+    else{$('dJd').textContent='详情页接口未返回内容（可能需登录或已下线）。可点下方「打开原始岗位页」人工查看。\n\n已有摘要：'+(j.desc||'无')}
+  }).catch(function(e){$('dJd').textContent='详情获取失败：'+e.message});
+}
+function closeDetail(){$('drawer').classList.remove('open');$('mask').classList.remove('show')}
+$('dClose').onclick=closeDetail;$('mask').onclick=closeDetail;
+$('dStatus').onchange=function(){if(activeJob){var o=statusOf(activeJob);o.status=this.value;saveStatus(activeJob._key,o);render()}};
+$('dNote').onchange=function(){if(activeJob){var o=statusOf(activeJob);o.note=this.value;saveStatus(activeJob._key,o);render()}};
+
+$('btnSearch').onclick=async function(){
+  var q=readFilters();
+  $('btnSearch').disabled=true;$('btnStop').disabled=false;
+  $('progress').classList.add('show');
+  $('msg').textContent='正在打开 BOSS 搜索页…';$('barFill').style.width='12%';
+  try{
+    var data=await api('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});
+    if(!data.ok)throw new Error(data.error||'搜索失败');
+    jobs=(data.jobs||[]).map(function(j,i){j._key=j.securityId||(j.company+'|'+j.title+'|'+j.area+'|'+i);return j});
+    var st=data.stats||{};
+    var note='原始 '+st.raw+' 条 → 保留 '+jobs.length+' 条';
+    var reasons=[['非运营关键词',st.keyword],['未注明双休',st.noWeekend],['薪资不足',st.lowSalary],['经验不符',st.expMismatch],['学历不符',st.eduMismatch],['发布过久',st.old]];
+    note+='；排除：'+reasons.filter(function(r){return r[1]}).map(function(r){return r[0]+' '+r[1]}).join('、');
+    if(data.warnings&&data.warnings.length)note+='；'+data.warnings.join('；');
+    if(data.message)note+='；'+data.message;
+    if(!jobs.length && $('weekend').checked)note+='；没有明确写双休的岗位，可取消勾选「仅看明确双休」后重试';
+    $('msg').textContent=note;
+    $('barFill').style.width='100%';
+    var t=new Date().toLocaleString('zh-CN');$('lastTime').textContent='上次搜索：'+t;
+    store('jobRadar_lastTime',t);
+    render();ping();
+  }catch(e){
+    var m=e.message||String(e);
+    $('msg').textContent='搜索失败：'+m;
+    if(/未登录|登录/.test(m))banner('BOSS 未登录：请点「打开 BOSS 登录页」，在 Edge 里登录后再搜索。');
+    else if(/安全验证|人工处理/.test(m))banner('BOSS 弹出安全验证，请先在浏览器里完成验证后再搜索。');
+  }finally{$('btnSearch').disabled=false;$('btnStop').disabled=true}
+};
+
+$('btnLogin').onclick=async function(){
+  try{await api('/api/openBoss');$('msg').textContent='已在调试浏览器打开 BOSS，请在 Edge 窗口里完成登录。'}catch(e){$('msg').textContent='打开失败：'+e.message}
+};
+
+$('btnStop').onclick=async function(){
+  try{await api('/api/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch(e){}
+  $('msg').textContent='已发送停止指令，等待当前步骤结束…';
+};
+
+$('btnClear').onclick=function(){jobs=[];render();$('summary').innerHTML='';$('msg').textContent='结果已清空（投递状态仍保留）'};
+
+$('btnExport').onclick=function(){
+  if(!jobs.length){alert('没有可导出的结果');return}
+  var cols=[['匹配度','score'],['级别','level'],['职位','title'],['公司','company'],['公司信息','companyInfo'],['薪资','salary'],['地点','area'],['经验','exp'],['学历','edu'],['发布时间','publish'],['休息日','weekend'],['福利','tags'],['投递状态','_status'],['备注','_note'],['原始链接','url']];
+  var lines=[cols.map(function(c){return '"'+c[0]+'"'}).join(',')];
+  jobs.forEach(function(j){
+    var st=statusOf(j);j._status=st.status;j._note=st.note;
+    lines.push(cols.map(function(c){var v=j[c[1]];if(Array.isArray(v))v=v.join(' / ');return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(','));
+  });
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='招聘雷达-岗位清单-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+};
+
+restoreFilters();ping();
+var savedTime=localStorage.getItem('jobRadar_lastTime');if(savedTime)$('lastTime').textContent='上次搜索：'+savedTime;
+</script>
+</body>
+</html>
