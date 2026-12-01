@@ -63,10 +63,14 @@ textarea:focus{border-color:#9dbbff;box-shadow:0 0 0 3px rgba(37,99,235,.09)}
 .mark:active{background:#f1f4fa}
 .score.hide-marks .mark{visibility:hidden}
 .score.hide-marks .tok{font-weight:500!important;text-decoration:none!important;color:var(--ink)!important}
-.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
-.legend b{color:var(--blue)}
-.legend .r{color:var(--red)}
-.legend .t{color:var(--teal)}
+.legend{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:7px}
+.lg-item{display:flex;gap:9px;align-items:baseline;font-size:12.5px;color:var(--muted);line-height:1.55}
+.lg-key{flex:none;min-width:34px;font-weight:800;color:var(--blue);font-size:14px}
+.lg-key.red{color:var(--red)}
+.lg-key.amber{color:var(--amber)}
+.lg-key.teal{color:var(--teal)}
+.weak{display:block;font-size:10.5px;line-height:1.1;color:var(--teal);font-weight:600;text-align:center;margin-top:-2px}
+.tok.hasweak .w{display:block;text-align:center}
 .tip{font-size:13px;line-height:1.75;color:#4c5a72;background:#f4f7ff;border-left:3px solid var(--blue);padding:11px 13px;border-radius:0 10px 10px 0;margin:14px 0}
 .playbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .playbar .btn{flex:1;min-width:120px}
@@ -140,12 +144,7 @@ label.sw input{width:17px;height:17px;accent-color:var(--blue)}
       <h2><span class="dot"></span>朗读谱</h2>
       <div class="original" id="originalText"></div>
       <div class="score" id="score"></div>
-      <div class="legend">
-        <span><b>/</b> 短停</span><span><b>//</b> 长停</span>
-        <span><span style="color:var(--amber);font-weight:800">加粗</span> 重读</span>
-        <span class="r">↗ 升调　↘ 降调　↘↗ 先降后升</span>
-        <span class="t">⌒ 连读</span>
-      </div>
+      <div class="legend mark-notes" id="scoreLegend"></div>
       <div class="hint" style="margin-top:12px">点单词切换重读 · 点上方的点切换停顿 · 点下方的点切换语调</div>
     </div>
 
@@ -181,6 +180,7 @@ label.sw input{width:17px;height:17px;accent-color:var(--blue)}
     <div class="card">
       <h2><span class="dot"></span>朗读规则速查</h2>
       <div class="hint" style="margin-top:0">练每句话时，下面会列出这句用到的规则；点标签可以跳到这里看详细解释。点规则里的例句可以直接回去练。</div>
+      <div class="legend mark-notes" id="rulesLegend" style="margin-top:12px"></div>
     </div>
     <div id="ruleCards"></div>
   </section>
@@ -292,9 +292,18 @@ C('c24','礼貌表达',"Please speak a little more slowly.",[1,3,5],{},{5:'down'
 C('c25','点餐购物',"Let's grab a bite before the movie starts.",[1,3,6,7],{},{7:'down'},"grab a bite 是固定搭配，连着读；movie starts 重读，整句降调。"),
 C('c26','问路交通',"How long will it take to get there?",[0,1,4,7],{},{7:'down'},"How long 重读提问，中间 will it 弱读；句尾 there 降调。"),
 C('c27','礼貌表达',"I appreciate your help.",[1,3],{},{3:'down'},"appreciate 是核心重音，your help 收尾；别把 I 和 your 读得太重。"),
-C('c28','礼貌表达',"No worries, take your time.",[0,1,2,4],{1:1},{1:'down',4:'down'},"No worries 一组，take your time 一组；两组之间停顿，语气就松弛了。")
+C('c28','礼貌表达',"No worries, take your time.",[0,1,2,4],{1:1},{1:'down',4:'down'},"No worries 一组，take your time 一组；两组之间停顿，语气就松弛了。"),
+C('c29','点餐购物',"A cup of coffee and a sandwich, please.",[1,3,6],{6:1},{6:'down',7:'up'},"of 弱读成 /əv/，and 弱读成 /ən/；重音在 cup / coffee / sandwich，please 单独一组升调更礼貌。"),
+C('c30','日常闲聊',"It's a piece of cake and I'm sure you can do it.",[2,4,7,10],{4:1},{4:'down',11:'down'},"a / of / and / you / can 都弱读；piece / cake / sure / do 重读，and 前停一下让意思分层。")
 ];
 var CATS=['全部','问路交通','点餐购物','日常闲聊','礼貌表达'];
+var WEAK_MAP={of:'/əv/',and:'/ən/',to:'/tə/',a:'/ə/',the:'/ðə/',for:'/fə/',an:'/ən/'};
+var MARK_NOTES=''+
+'<div class="lg-item"><span class="lg-key">/</span><span>短停顿 <b>0.3–0.5 秒</b>：意群内部的小隔断，语义还没说完。</span></div>'+
+'<div class="lg-item"><span class="lg-key">//</span><span>长停顿 <b>0.8–1.2 秒</b>：一个意思说完了，换气再继续。</span></div>'+
+'<div class="lg-item"><span class="lg-key amber">加粗</span><span>需要重读的实词（名词 / 动词 / 形容词 / 副词），音量抬高、读得清楚。</span></div>'+
+'<div class="lg-item"><span class="lg-key teal">弱读</span><span>虚词 a / the / of / to 等轻轻带过，不要重读；句中直接标了弱读音标，如 <b>of → /əv/</b>、<b>and → /ən/</b>。</span></div>'+
+'<div class="lg-item"><span class="lg-key red">↗ ↘</span><span>升调 / 降调；<span class="lg-key teal" style="min-width:auto">⌒</span> 表示连读。</span></div>';
 var RULES=[
 {id:'pause',name:'停顿',title:'01 停顿：按意思断，不按字数断',
  points:['一句话先分成几个“意群”，每个意群表达一个完整意思。','逗号处短停 /，句号、问号、叹号处长停 //。','and / but / so 这类连词前面通常停一下，给听者反应时间。','超过七八个词就该换一口气，别一口气念到底。'],
@@ -315,7 +324,11 @@ var RULES=[
 {id:'rhythm',name:'节奏',title:'05 节奏感：重音之间大致等距离',
  points:['英语靠“重音计时”：不管中间夹几个弱读词，重音之间的时间间隔差不多。','所以虚词要又快又轻，把时间让给重音，不能逐词平均用力。','练的时候可以先只拍重音的节拍，再把词填进去。','句子越生硬，往往不是发音不准，而是每个词都读得太完整。'],
  mnemonic:'口诀：重音打拍子，虚词顺风过。',
- examples:['c18','c28','c11']}
+ examples:['c18','c28','c11']},
+{id:'weak',name:'弱读',title:'06 弱读：虚词轻读，还会“变形”',
+ points:['虚词不重读，读得又轻又快，把时间让给实词。','of 常弱读成 /əv/，and 常弱读成 /ən/。','a / the / to / for 也常弱读：a → /ə/，the → /ðə/，to → /tə/，for → /fə/。','练习页会在弱读词下面直接标出音标，照着读就行。'],
+ mnemonic:'口诀：实词重，虚词轻；of 读 əv，and 读 ən。',
+ examples:['c29','c30']}
 ];
 var RULE_MAP={
  c1:['pause','tone'],c2:['tone','stress'],c3:['stress','link'],c4:['tone','stress'],
@@ -324,7 +337,8 @@ var RULE_MAP={
  c13:['stress','tone','link'],c14:['tone','stress'],c15:['pause','tone'],c16:['pause','tone'],
  c17:['stress','tone'],c18:['stress','rhythm'],c19:['stress','rhythm'],c20:['stress','tone'],
  c21:['pause','rhythm'],c22:['pause','tone'],c23:['tone','stress'],c24:['stress','tone'],
- c25:['link','stress'],c26:['stress','tone'],c27:['stress','rhythm'],c28:['pause','rhythm']
+ c25:['link','stress'],c26:['stress','tone'],c27:['stress','rhythm'],c28:['pause','rhythm'],
+ c29:['weak','stress','tone'],c30:['weak','stress','pause']
 };
 var store=getStore();
 var favs=store.favs||[],history=store.history||[],edits=store.edits||{};
@@ -367,13 +381,20 @@ function autoTip(tokens){
 }
 function isFav(cur){return favs.indexOf(keyOf(cur))>=0;}
 function tagsFor(cur){
-  if(cur.curated&&RULE_MAP[cur.id])return RULE_MAP[cur.id];
-  var t=cur.tokens||[],a=[];
-  if(t.some(function(x){return x.pause>0;}))a.push('pause');
-  if(t.some(function(x){return x.stress;}))a.push('stress');
-  if(t.some(function(x){return x.tone;}))a.push('tone');
-  if(t.some(function(x){return x.link;}))a.push('link');
-  a.push('rhythm');return a;
+  var t=cur.tokens||[];
+  var hasWeak=t.some(function(x){return !x.stress&&WEAK_MAP[x.w.toLowerCase()];});
+  var a;
+  if(cur.curated&&RULE_MAP[cur.id])a=RULE_MAP[cur.id].slice();
+  else{
+    a=[];
+    if(t.some(function(x){return x.pause>0;}))a.push('pause');
+    if(t.some(function(x){return x.stress;}))a.push('stress');
+    if(t.some(function(x){return x.tone;}))a.push('tone');
+    if(t.some(function(x){return x.link;}))a.push('link');
+    a.push('rhythm');
+  }
+  if(hasWeak&&a.indexOf('weak')<0)a.push('weak');
+  return a;
 }
 function renderRuleTags(){
   var box=document.getElementById('ruleTags');box.innerHTML='';
@@ -499,8 +520,10 @@ function renderScore(){
     var sp=document.createElement('span');
     sp.className='tok'+(t.stress?' stressed':'')+(t.speaking?' speaking':'');
     sp.dataset.i=i;
-    sp.innerHTML='<span class="w">'+esc(t.w)+'</span>'+(t.p?'<span class="punct">'+esc(t.p)+'</span>':'');
-    sp.onclick=function(){t.stress=!t.stress;sp.classList.toggle('stressed',t.stress);saveEdits();};
+    var weak=!t.stress?WEAK_MAP[t.w.toLowerCase()]:null;
+    if(weak)sp.classList.add('hasweak');
+    sp.innerHTML='<span class="w">'+esc(t.w)+(t.p?'<span class="punct">'+esc(t.p)+'</span>':'')+'</span>'+(weak?'<span class="weak">'+esc(weak)+'</span>':'');
+    sp.onclick=function(){t.stress=!t.stress;saveEdits();renderScore();renderRuleTags();};
     box.appendChild(sp);
 
     var gap=document.createElement('span');gap.className='gap';
@@ -603,6 +626,7 @@ if(window.speechSynthesis){
   loadVoices();
   if(window.speechSynthesis.onvoiceschanged!==undefined)window.speechSynthesis.onvoiceschanged=loadVoices;
 }
+document.querySelectorAll('.mark-notes').forEach(function(el){el.innerHTML=MARK_NOTES;});
 renderChips();renderLibrary();renderHistory();renderRules();renderRuleTags();
 if(location.hash==='#score')switchTab('score');
 if(location.hash==='#rules')switchTab('rules');
@@ -612,6 +636,8 @@ if(!state.cur){
   document.getElementById('tipText').textContent=first.tip;
   renderScore();renderRuleTags();updateFavBtn();
 }
+var hm=location.hash.match(/^#s-(c\d+)$/);
+if(hm){var si=LIB.filter(function(x){return x.id===hm[1];})[0];if(si)openCur(applyCurated(si));}
 })();
 </script>
 </body>
