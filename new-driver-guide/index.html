@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新手司机知识库 · 拿证多年重新上路</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --text:#1b2430; --sub:#667085; --line:#e5e9ef;
+  --brand:#1668dc; --brand-soft:#eaf2ff; --brand-dark:#0e4ea8;
+  --warn:#d92d20; --warn-soft:#fff1f0; --ok:#0f9d58; --ok-soft:#e9f8ef;
+  --gold:#b54708; --gold-soft:#fffaeb; --shadow:0 2px 12px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.65}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 60px}
+header{background:linear-gradient(135deg,#1668dc,#0e4ea8);color:#fff;padding:26px 0 20px;box-shadow:var(--shadow)}
+header .wrap{padding-bottom:0}
+h1{margin:0;font-size:23px;letter-spacing:.5px}
+.subtitle{opacity:.85;font-size:13px;margin-top:4px}
+.hstats{display:flex;gap:18px;margin-top:14px;font-size:12px;opacity:.92;flex-wrap:wrap}
+.hstats b{font-size:15px;margin-right:3px}
+.tabs{display:flex;gap:8px;margin:18px 0 14px;position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0}
+.tab{flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--sub);cursor:pointer;font-size:14px;font-weight:600;user-select:none}
+.tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.searchbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 14px;box-shadow:var(--shadow)}
+.searchbar input{flex:1;border:0;outline:0;padding:13px 0;font-size:15px;background:transparent;color:var(--text)}
+.searchbar .clr{border:0;background:none;color:var(--sub);cursor:pointer;font-size:18px;padding:4px 8px}
+.filterrow{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;user-select:none}
+.chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+.chip.mini{padding:5px 11px}
+.spacer{flex:1}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;box-shadow:var(--shadow);transition:.15s}
+.cat:hover{border-color:var(--brand);transform:translateY(-1px)}
+.cat .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700}
+.cat h3{margin:8px 0 2px;font-size:15px}
+.cat p{margin:0;color:var(--sub);font-size:12px;line-height:1.4}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+.card.done{opacity:.62}
+.chead{display:flex;align-items:flex-start;gap:9px;padding:13px 14px;cursor:pointer}
+.chead h3{margin:0;font-size:15px;flex:1;line-height:1.5}
+.badge{font-size:11px;padding:2px 7px;border-radius:5px;white-space:nowrap;font-weight:600;margin-top:2px}
+.badge.must{background:var(--warn-soft);color:var(--warn)}
+.badge.key{background:var(--gold-soft);color:var(--gold)}
+.badge.info{background:var(--brand-soft);color:var(--brand)}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:190px}
+.tags em{font-style:normal;font-size:11px;color:var(--sub);background:#f2f4f7;border-radius:4px;padding:1px 6px}
+.acts{display:flex;gap:2px;align-items:center}
+.ico{border:0;background:none;color:#b6bfcb;cursor:pointer;font-size:18px;line-height:1;padding:2px 4px}
+.ico.on{color:var(--gold)}
+.ico.doneon{color:var(--ok)}
+.arw{color:#b6bfcb;font-size:12px;transition:.2s;padding-left:2px}
+.card.open .arw{transform:rotate(180deg)}
+.cbody{display:none;border-top:1px dashed var(--line);padding:12px 14px 14px;background:#fcfdff}
+.card.open .cbody{display:block}
+.pt{position:relative;padding-left:16px;margin:5px 0;color:#374151}
+.pt:before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--brand)}
+.pt.warn{color:var(--warn);background:var(--warn-soft);padding:8px 10px 8px 28px;border-radius:7px}
+.pt.warn:before{content:"!";background:none;color:var(--warn);font-weight:800;top:8px;left:10px;width:auto;height:auto}
+.warnbox{margin-top:10px;background:var(--gold-soft);color:var(--gold);border-radius:7px;padding:9px 11px;font-size:13px}
+mark{background:#ffe9a8;color:inherit;border-radius:2px;padding:0 1px}
+.diagram{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.dtitle{font-size:13px;font-weight:700;color:var(--brand);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dtitle:before{content:"图";background:var(--brand-soft);border-radius:4px;padding:1px 5px;font-size:11px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 6px 8px}
+.stepn{font-size:12px;font-weight:600;color:#374151;margin-bottom:5px;padding-left:2px}
+.svgbox{cursor:zoom-in;border-radius:5px;overflow:hidden}
+.svgbox svg{width:100%;height:auto;display:block}
+.lightbox{position:fixed;inset:0;background:rgba(15,23,42,.9);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
+.lightbox svg{width:min(94vw,900px);height:auto;background:#fff;border-radius:10px}
+.lbclose{position:absolute;top:18px;right:20px;color:#fff;font-size:14px;cursor:pointer;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:4px 10px}
+.empty{text-align:center;color:var(--sub);padding:50px 10px}
+.panel{display:none}
+.panel.on{display:block}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--brand);background:#fff;color:var(--brand);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+.btn.solid{background:var(--brand);color:#fff}
+.btn:active{transform:scale(.98)}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.qtitle{font-weight:600;margin-bottom:10px}
+.opts{display:grid;gap:7px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;background:#fff;text-align:left;font-size:14px;color:var(--text)}
+.opt:hover{border-color:var(--brand)}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.explain{margin-top:10px;padding:10px 12px;border-radius:8px;background:#f2f6fc;color:#475467;font-size:13px;display:none}
+.qcard.answered .explain{display:block}
+.progress{height:7px;background:#e8ecf2;border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.progress i{display:block;height:100%;background:var(--ok);width:0;transition:.3s}
+.cgroup{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.cgroup h3{margin:0 0 8px;font-size:15px}
+.citem{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f1f3f6;cursor:pointer}
+.citem:last-child{border-bottom:0}
+.citem input{width:19px;height:19px;accent-color:var(--brand);cursor:pointer}
+.citem.checked span{color:var(--sub);text-decoration:line-through}
+.tipbox{background:var(--brand-soft);border-radius:10px;padding:12px 14px;color:var(--brand-dark);font-size:13px;margin-bottom:14px}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:26px 10px 0;line-height:1.8}
+@media(max-width:600px){
+  .wrap{padding:0 12px 40px}h1{font-size:20px}
+  .tags{display:none}.chead{padding:12px 11px}
+  .cats{grid-template-columns:repeat(2,1fr)}
+  .tab{font-size:13px;padding:9px 2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>新手司机知识库</h1>
+    <div class="subtitle">拿证多年重新上路 · 唤醒记忆 · 实战避坑</div>
+    <div class="hstats">
+      <span><b id="s-total">0</b>条知识</span>
+      <span><b id="s-done">0</b>条已掌握</span>
+      <span><b id="s-fav">0</b>条收藏</span>
+      <span><b id="s-quiz">0</b>%自测正确率</span>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab on" data-view="home">知识库</div>
+    <div class="tab" data-view="quiz">情景自测</div>
+    <div class="tab" data-view="check">出车清单</div>
+  </div>
+
+  <section class="panel on" id="view-home">
+    <div class="searchbar">
+      <input id="q" placeholder="搜索：变道 / 扣分 / 倒车入库 / 高速…" autocomplete="off">
+      <button class="clr" id="qclr" title="清空">×</button>
+    </div>
+    <div class="filterrow">
+      <span class="chip mini on" data-f="all">全部</span>
+      <span class="chip mini" data-f="fav">只看收藏</span>
+      <span class="chip mini" data-f="undone">只看未掌握</span>
+      <span class="spacer"></span>
+      <span class="chip mini" id="reset">清空标记</span>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="panel" id="view-quiz">
+    <div class="tipbox">从题库随机抽 10 题。答错会立刻告诉你正确做法和依据，答过的题会记进本机。</div>
+    <div class="qhead">
+      <div id="qstat">已答 0 题 · 正确 0 题</div>
+      <div><button class="btn" id="qnew">换一批题</button> <button class="btn" id="qreset">重置成绩</button></div>
+    </div>
+    <div id="qlist"></div>
+  </section>
+
+  <section class="panel" id="view-check">
+    <div class="tipbox" id="cdate">今日出车检查 · 勾选状态每天自动重置</div>
+    <div class="progress"><i id="cbar"></i></div>
+    <div id="clist"></div>
+    <button class="btn" id="creset" style="margin-top:6px">重置今日清单</button>
+  </section>
+
+  <footer>
+    依据：公安部令第163号《道路交通安全违法行为记分管理办法》（2022-04-01 施行）、《道路交通安全法》及其实施条例、GA/T 2372—2026 疲劳驾驶认定规则（2026-06-01 施行）、交管12123 事故快处流程。<br>
+    内容整理于 2026-12-01 · 全部数据仅保存在你的浏览器本机 · 法规以官方最新发布为准。
+  </footer>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+const CATS=[
+ {id:'c1',name:'出发前准备',desc:'证件、车况、上车三调'},
+ {id:'c2',name:'基础操作',desc:'挡位、起步、灯光、脚法'},
+ {id:'c3',name:'通行规则',desc:'信号、让行、标志标线'},
+ {id:'c4',name:'实战驾驶',desc:'跟车、变道、超车、路口'},
+ {id:'c5',name:'停车困难户',desc:'倒库、侧方、坡道、禁停'},
+ {id:'c6',name:'特殊场景',desc:'高速、夜间、雨雾、隧道'},
+ {id:'c7',name:'违章与扣分',desc:'12/9/6/3/1 分档'},
+ {id:'c8',name:'事故与理赔',desc:'现场、快处、保险、复核'},
+ {id:'c9',name:'车辆事务',desc:'保养、轮胎、年检、保险'},
+ {id:'c10',name:'新手避坑',desc:'高频错误与心理关'}
+];
+
+const DATA=[
+{id:'a1',cat:'c1',t:'拿证多年重新上路，第一周这样做',lv:'必读',tags:['适应','复健'],c:'先找空停车场或车流少的路段练1-2小时，找回油门刹车和方向盘的手感\n第一天避开早晚高峰、雨天和夜间，选白天熟悉的路\n副驾坐一位有经验的人陪同，让他少说话、只在你问时提醒\n前几次短距离、慢速度，不赶时间\n!千万别第一天就直接上高架或高速找感觉',warn:'你已经不是实习期司机，但手是生的。给自己一周适应期，比任何技巧都重要。'},
+{id:'a2',cat:'c1',t:'随车证件与保险，出门前确认',lv:'必读',tags:['证件','保险'],c:'驾驶证、行驶证必带；电子驾驶证在路面查验、违法处理、事故快处中与纸质版同等效力\n交强险已电子化，但交强险保单要能在手机上调出来\n商业险建议买足第三者责任险（200万以上），新手剐蹭追尾概率高\n把保险公司报案电话存进手机通讯录\n!驾驶证过期、车辆未年检，出事故可能影响理赔',warn:''},
+{id:'a3',cat:'c1',t:'临牌与新车上牌的坑',lv:'了解',tags:['上牌','临牌'],c:'临时号牌分辖区/跨辖区两种，有效期一般不超过15天，最多申请3次\n临牌要按规定粘贴在前后挡风玻璃指定位置，不能只放在仪表台上\n正式牌照到手后把螺丝拧紧，定期看是否松动\n!临牌过期还上路，按无牌处理，一次记9分',warn:''},
+{id:'a4',cat:'c1',t:'绕车一圈检查，30秒保平安',lv:'必读',tags:['车况','检查'],c:'看四个轮胎：胎压是否正常、有无鼓包或扎钉\n看车灯：前后大灯、刹车灯、转向灯是否完好\n看车牌是否被遮挡、车身有无新剐蹭\n看车底地面有无漏油、漏水痕迹\n确认车门、后备箱关严\n!绕车一圈只要30秒，能避免绝大多数出发前意外',warn:''},
+{id:'a5',cat:'c1',t:'上车三调：座椅、后视镜、安全带',lv:'必读',tags:['坐姿','后视镜'],c:'调座椅：脚跟踩住刹车到底时膝盖仍微弯，手腕自然搭在方向盘上沿\n调后视镜：左右镜能看见后车道和一点自己车身，中央镜正对后挡风\n调好立即系安全带，再检查仪表盘有无红色报警灯\n!座椅没调好，紧急情况下刹车可能踩不到底',warn:''},
+{id:'a6',cat:'c1',t:'仪表盘警告灯，看颜色判断轻重',lv:'重点',tags:['仪表','故障'],c:'红色：立即靠边停车熄火——机油压力、水温过高、刹车系统、电瓶\n黄色：尽快检查——发动机故障、胎压、ABS、变速箱\n蓝色/绿色：状态提示——远光、雾灯、转向灯，不用紧张\n!红色灯亮还继续开，可能直接报废发动机或刹车失灵',warn:''},
+{id:'a7',cat:'c1',t:'冷车启动与热车，别再原地等十分钟',lv:'了解',tags:['启动','保养'],c:'电喷车启动后等转速回落到稳定值（约30-60秒）即可走\n前几分钟轻踩油门、别急加速，让机油充分润滑\n冬天可稍长，但不需要长时间原地怠速\n!长时间原地热车既费油又伤发动机',warn:''},
+{id:'a8',cat:'c1',t:'实习标还要不要贴？实习期的规定',lv:'了解',tags:['实习期','标识'],c:'实习期是领证后12个月，你已过实习期，不再强制贴实习标\n但对没实际驾驶经验的人，贴一个「新手请注意」磁贴能减少后车催促\n实习期内记满12分会注销准驾资格；你现在按正常满分学习处理\n!实习标只能用统一式样，别贴遮挡视线的花哨贴纸',warn:''},
+
+{id:'b1',cat:'c2',t:'自动挡 P/R/N/D 到底怎么用',lv:'必读',tags:['挡位','自动挡'],c:'P停车挡：停稳后才挂，利用机械锁止\nR倒车挡：车完全停住再挂\nN空挡：短暂拖车或长时间等红灯可用\nD前进挡：正常行驶\n手自一体 M/S 挡：下坡可用低挡利用发动机制动\n!车没停稳就挂R挡，变速箱可能要大修',warn:''},
+{id:'b2',cat:'c2',t:'起步标准流程，一步一步来',lv:'必读',tags:['起步','流程'],c:'踩住刹车 → 挂D挡 → 松手刹 → 缓松刹车让车蠕行 → 轻给油\n观察左中右三个后视镜 + 回头看盲区，确认安全再并线\n松刹车要缓，避免窜车\n!起步忘松手刹，轻则异味重则损伤刹车片',warn:''},
+{id:'b3',cat:'c2',t:'方向盘握法与打方向',lv:'重点',tags:['方向盘','操控'],c:'双手9点3点握住，拇指自然搭在方向盘外侧，不要反握\n转弯用推拉式打方向，回正要主动，别等它自己回\n原地不动时尽量少打方向，对轮胎和转向机构都不好\n!单手打方向或手掌包住方向盘，紧急避险时容易失控',warn:''},
+{id:'b4',cat:'c2',t:'油门刹车脚法：把脚跟当支点',lv:'必读',tags:['油门','刹车'],c:'右脚跟放在地板上作支点，在油门和刹车之间平移，脚不悬空\n不需要加速时，脚放在刹车踏板上方预备\n刹车先轻后重再轻，避免点头和急刹\n!把油门当刹车，多数发生在慌乱和脚悬空的时候',warn:''},
+{id:'b5',cat:'c2',t:'灯光什么时候开，一次讲清',lv:'必读',tags:['灯光','夜间'],c:'天暗、隧道、地下车库：开近光灯，不是只开示宽灯\n会车、跟车、城市有路灯路段：用近光，别开远光\n雾天用前后雾灯；临时停车、故障、事故：开双闪\n!不按规定使用灯光记1分；滥用远光害人害己',warn:''},
+{id:'b6',cat:'c2',t:'后视镜盲区，变道前必须回头',lv:'重点',tags:['后视镜','盲区'],c:'三个镜子都有盲区，变道前必须回头扫一眼侧后方\n后视镜调太低看不见远车，太高看不到近处\n下雨、晚上盲区更大，回头动作不能省\n!只看后视镜就变道，是新手最常见的剐蹭原因',warn:''},
+{id:'b7',cat:'c2',t:'雨刮与除雾，视野是第一安全',lv:'重点',tags:['除雾','雨天'],c:'前挡风起雾：开空调冷风 + 外循环 + 吹前挡，几秒就清楚\n后挡风加热和后视镜加热通常是同一个按钮，别一直开着\n雨刮片老化会刮不干净，雨天视野差就该换\n!边开车边用抹布擦雾气，比雾气本身更危险',warn:''},
+{id:'b8',cat:'c2',t:'停车熄火的正确顺序',lv:'了解',tags:['停车','熄火'],c:'停稳踩住刹车 → 挂N挡 → 拉手刹 → 松脚刹让手刹受力 → 挂P挡 → 熄火\n平地上直接P挡+手刹也可以，坡道一定先手刹再松脚刹\n熄火前关掉空调、灯光、车窗\n!坡道先松脚刹再拉手刹，溜车会伤P挡锁止机构',warn:''},
+
+{id:'c1',cat:'c3',t:'红绿灯与黄灯，什么时候能走',lv:'必读',tags:['信号灯','路口'],c:'红灯停，绿灯行；黄灯亮时已越过停止线的可以继续通行\n箭头红灯亮时，对应方向不能走，即使圆灯是绿的\n路口绿灯亮起先观察左右再起步，别被后车催着冲\n!闯红灯一次记6分、罚款200元',warn:''},
+{id:'c2',cat:'c3',t:'让行优先级，记住这四条',lv:'必读',tags:['让行','优先'],c:'转弯让直行，相对方向右转让左转\n辅路让主路，进主路要等够间隙\n有让行标志的必须让；无信号路口让右侧来车先行\n!不按规定让行记3分；出了事故往往让你负全责',warn:''},
+{id:'c3',cat:'c3',t:'斑马线礼让行人，右转也要让',lv:'必读',tags:['行人','礼让'],c:'行经人行横道要减速；有行人正在通过必须停车让行\n没有信号灯的路段，行人进入斑马线就要让\n右转遇到斑马线有行人，同样要停\n!不礼让行人记3分；学校、医院周边严查',warn:''},
+{id:'c4',cat:'c3',t:'限速与测速，别只在摄像头前刹车',lv:'重点',tags:['限速','测速'],c:'城市道路没有标志时一般30-50km/h，有标志按标志走\n高速公路小型客车最高120km/h，最低60km/h\n区间测速看的是平均速度，看到测速点才踩刹车没用\n!高速超速50%以上一次记12分；普通道路超速20%-50%记3分',warn:''},
+{id:'c5',cat:'c3',t:'标志标线速记：红禁、黄警、蓝指示',lv:'必读',tags:['标志','标线'],c:'红圈禁令标志是"不能做"：禁停、禁鸣、限高、限速\n三角警告标志是"小心"：注意行人、前方学校、急弯\n蓝色指示标志是"必须做"：靠右行驶、单行线\n实线不能压不能跨，虚线可在保证安全时变道\n!违反禁令标志、禁止标线记1分',warn:''},
+{id:'c6',cat:'c3',t:'常见交警手势，手势优先于信号灯',lv:'了解',tags:['手势','指挥'],c:'停止信号：左臂向前上方直伸，手掌向前\n直行信号：左臂向左平伸，右臂向右平伸并向左摆动\n左转弯信号：右臂向前平伸，左臂向右前方摆动\n手势与信号灯不一致时，以交警指挥为准\n!别只看灯不看人，路口有交警时手势优先',warn:''},
+{id:'c7',cat:'c3',t:'环岛怎么走才不慌',lv:'重点',tags:['环岛','路口'],c:'进环岛让环岛内车辆先行，逆时针绕行\n进环岛前打左转向灯，出环岛前打右转向灯\n环岛内不超车、不停车、不倒车\n!把环岛当普通路口抢行，很容易发生侧面碰撞',warn:''},
+{id:'c8',cat:'c3',t:'学校、公交道、铁路口特殊规则',lv:'重点',tags:['特殊路段','学校'],c:'学校区域：限速30，遇学生上下车停车让行\n公交专用道：规定时段内社会车辆不能占用\n铁路道口：一停二看三通过，不在道口内换挡或停车\n!公交专用道违规占用会被电子抓拍，罚款记分',warn:''},
+
+{id:'d1',cat:'c4',t:'三秒跟车法，远近心里有数',lv:'必读',tags:['跟车','车距'],c:'前车经过一个参照物后，数3秒你才经过，就是安全距离\n车速越快距离越长，高速上至少100米\n雨雪雾天、夜间加倍，跟太近看不清前车尾部情况\n!跟车过近是追尾头号原因，追尾通常后车全责',warn:''},
+{id:'d2',cat:'c4',t:'变道三步：一灯二镜三回头',lv:'必读',tags:['变道','转向灯'],c:'一打灯：提前3秒以上打转向灯\n二看镜：中央镜 + 侧后视镜，判断后车速度和距离\n三回头：快速扫盲区，确认无障碍再平滑打方向\n变道一次只跨一条车道，不连续变道\n!不按规定变道引发事故，变道车基本全责',warn:''},
+{id:'d3',cat:'c4',t:'超车只能从左侧，这些情况不能超',lv:'必读',tags:['超车','左侧'],c:'一律从左侧超车，确认左后方安全再行动\n超车时适当提速，超完后拉开距离再打右灯回原车道\n前车正在左转、掉头、超车，或前方有路口、人行横道时不能超\n!右侧超车记3分且极危险，大车右侧盲区更大',warn:''},
+{id:'d4',cat:'c4',t:'转弯：提前减速，注意内轮差',lv:'必读',tags:['转弯','内轮差'],c:'提前3秒打灯，入弯前减速，弯中匀速，出弯再加速\n右转注意内轮差，别贴着路沿和行人电动车太近\n左转让直行，注意对向非机动车和行人\n!转弯不让直行记3分；右转剐蹭电动车是新手高频事故',warn:''},
+{id:'d5',cat:'c4',t:'掉头地点与姿势',lv:'重点',tags:['掉头','标线'],c:'在允许掉头的地点掉头，虚线处可掉，实线处不可跨\n不能在人行横道、铁道口、急弯、陡坡处掉头\n掉头时开启左转向灯，让行所有正常行驶车辆和行人\n!不按规定掉头记1分；在斑马线掉头必挨罚',warn:''},
+{id:'d6',cat:'c4',t:'会车与夜间行车',lv:'重点',tags:['会车','夜间'],c:'夜间会车距对方150米外切换近光\n窄路会车让对方先行，必要时停车让行\n对方开远光不关：减速靠右，视线避开强光看右侧标线\n!不按规定会车记1分',warn:''},
+{id:'d7',cat:'c4',t:'路口右转与左转的细节',lv:'重点',tags:['路口','箭头灯'],c:'圆形红灯亮时，右转车辆在不妨碍被放行车辆、行人时可通行\n红色箭头右转灯亮时，绝对不能右转\n左转待转区：直行绿灯亮时进入待转区，左转绿灯亮再走\n!箭头红灯右转按闯红灯处理，记6分',warn:''},
+{id:'d8',cat:'c4',t:'堵车时不穿插、不加塞',lv:'重点',tags:['拥堵','加塞'],c:'前方排队或缓行时，不借道超车、不占对向车道、不插队\n堵车时保持车距，防加塞也别被人加塞后斗气\n路口拥堵时即使绿灯也不能进入路口\n!穿插等候车辆记3分，还极易引发剐蹭和路怒',warn:''},
+{id:'d9',cat:'c4',t:'遇到大货车，离远一点',lv:'重点',tags:['大车','盲区'],c:'不长时间与大车并行，尤其右侧\n大车右转有内轮差，离得近会被卷入车底\n超大车时提前打灯、果断提速，不要长时间跟在货车后方\n!大车盲区极大，它看不见你，别以为它让你',warn:''},
+{id:'d10',cat:'c4',t:'预见性刹车，比技术更重要',lv:'必读',tags:['刹车','预判'],c:'看到前方刹车灯、路口、斑马线、公交车站，先松油门备刹车\n点刹减速，避免一脚踩死；ABS车急刹时踩住不要松\n下坡用低挡或动能回收控制车速，不要长时间踩刹车\n!让速度降下来，比按喇叭有用得多',warn:''},
+
+{id:'e1',cat:'c5',t:'倒车入库：慢比准重要',lv:'必读',tags:['倒库','倒车'],c:'右倒库：挂R挡，右打满方向，看右后视镜控制约30cm距离\n车身与库线平行时回正方向，微调前后位置\n宁可多揉几把，也不要一把硬进；不确定就下车看\n!倒车时脚放在刹车上，用怠速控制速度，别给油',warn:''},
+{id:'e2',cat:'c5',t:'侧方停车四步法',lv:'必读',tags:['侧方','停车'],c:'与前车平行、距离约30-50cm，挂R挡\n右打满后退，看到右后轮压库角线时回正\n左打满继续退，车身正了立即停车回正\n前后各留一拳距离，太紧容易被前后车蹭到\n!侧方停车时别只盯影像，左右后视镜要轮流看',warn:''},
+{id:'e3',cat:'c5',t:'垂直车位，能选就选车头朝外',lv:'重点',tags:['垂直停车','车位'],c:'优先选择车头朝外的车位，出库时视野更好\n入库时慢速对准车位中线，两侧后视镜观察\n车位太窄就放弃换一个，别硬挤\n!剐蹭相邻车辆的维修费，往往比多找两分钟车位贵得多',warn:''},
+{id:'e4',cat:'c5',t:'坡道停车：先手刹再P挡',lv:'重点',tags:['坡道','手刹'],c:'上坡停车：挂N拉紧手刹，松脚刹让手刹受力，再挂P挡\n车轮打方向：上坡向左打、下坡向右打，溜车时靠路沿停住\n长时间坡道停车可在车轮下垫三角木\n!坡道只挂P不拉手刹，会损坏变速箱锁止机构',warn:''},
+{id:'e5',cat:'c5',t:'机械车位的注意事项',lv:'了解',tags:['机械车位','SUV'],c:'看清限高限重标识，SUV和新能源车尤其注意\n收起后视镜、关好门窗，车内不能留人\n按说明书操作，车辆未完全停稳不要操作设备\n!机械车位事故多因超高或没关好门，别嫌麻烦',warn:''},
+{id:'e6',cat:'c5',t:'倒车影像只是辅助，不能全信',lv:'必读',tags:['倒车影像','雷达'],c:'影像有盲区和延迟，不能只看屏幕倒车\n必须结合三个后视镜 + 回头看，必要时下车查看\n雷达报警声调到合适音量，别完全依赖\n!倒车撞人撞柱的事故，很多是"看着影像倒的"',warn:''},
+{id:'e7',cat:'c5',t:'这些地方绝对不能停车',lv:'必读',tags:['违停','禁停'],c:'路口、弯道、陡坡、隧道、人行横道、网状线内不能停\n消防通道、公交站30米内、急救站门口不能停\n路边停车必须顺行方向、靠右、不压盲道\n!高速或城市快速路违法停车记9分；普通违停罚款150元起',warn:''},
+{id:'e8',cat:'c5',t:'临时停车的正确姿势',lv:'重点',tags:['临停','路边'],c:'即停即走，人不离车，妨碍通行立即驶离\n需要下车办事就找正规停车位，别在路边"等一会儿"\n夜间临时停车开示宽灯和危险报警闪光灯\n!驾驶人在现场但拒绝驶离，同样会被处罚',warn:''},
+
+{id:'f1',cat:'c6',t:'高速汇入：匝道到主路这一步',lv:'必读',tags:['高速','匝道'],c:'进匝道就打左转向灯，在加速车道把速度提到60km/h以上\n通过主路后视镜找间隙，判断主路车辆让行或加速的空间\n平稳并入，不要在加速车道末端才强行并线\n!匝道是加速用的，不是排队等插队的地方',warn:''},
+{id:'f2',cat:'c6',t:'高速行车四条铁律',lv:'必读',tags:['高速','限速'],c:'小型客车最高120km/h、最低60km/h，按标志走\n保持100米以上车距，雨雪雾天翻倍\n不占用应急车道，除非车辆故障或事故等紧急情况\n长时间占用最左侧车道、低速行驶都违法\n!高速或城市快速路违法占用应急车道记6分；违法停车记9分',warn:''},
+{id:'f3',cat:'c6',t:'高速故障或事故：车靠边、人撤离、即报警',lv:'必读',tags:['高速','应急'],c:'立刻开双闪，车能动就移到最右侧应急车道或路肩\n在来车方向150米外放三角警示牌，夜间或恶劣天气200米外\n车上所有人撤到护栏外侧，不要在车旁或车道内停留\n拨打122报警，说明高速编号、方向、公里数和伤亡情况\n!二次事故比第一次更致命，千万不要在原地协商',warn:'三角牌要放在护栏外侧行走摆放，取回时同样观察来车。'},
+{id:'f4',cat:'c6',t:'高速错过路口怎么办',lv:'必读',tags:['高速','错过路口'],c:'错过出口就继续往前，到下一个出口下高速再折返\n绝不能急刹、倒车、逆行或穿越中央分隔带掉头\n提前看导航提示，距出口2公里就开始准备变道\n!高速倒车、逆行、穿越中央分隔带掉头一次记12分',warn:''},
+{id:'f5',cat:'c6',t:'雨天开车：慢、稳、看得清',lv:'重点',tags:['雨天','湿滑'],c:'速度降20%-30%，车距加倍，避免急刹和急打方向\n积水路段不确定深度就绕行，涉水后轻踩刹车恢复制动\n及时开雨刮和除雾，灯光开近光+示宽，别开远光\n!雨天制动距离可能是晴天的两倍，慢是最有效的技巧',warn:''},
+{id:'f6',cat:'c6',t:'夜间行车的三个动作',lv:'重点',tags:['夜间','灯光'],c:'天一暗就开近光，不要等完全黑了才开\n会车150米外切近光，跟车时不用远光\n夜路看不清路边时，盯着右侧标线走，别盯对向灯\n!夜间疲劳和视线差叠加，尽量不跑不熟的路',warn:''},
+{id:'f7',cat:'c6',t:'雾天、暴雨：灯怎么开',lv:'重点',tags:['雾天','灯光'],c:'开前后雾灯 + 近光 + 示宽灯，能见度极低时开危险报警闪光灯\n雾天绝对不要开远光，强光会被雾气反射成白墙\n能见度低于100米时车速控制在40km/h以下，尽快驶离高速\n!雾天在高速停车非常危险，能驶离就先驶离',warn:''},
+{id:'f8',cat:'c6',t:'隧道里不要做的事',lv:'重点',tags:['隧道','安全'],c:'进隧道前开近光灯，摘掉墨镜\n隧道内不变道、不超车、不停车、不倒车\n出隧道会有明暗适应期，提前减速、握稳方向\n!隧道口是事故高发点，别在出洞瞬间急打方向',warn:''},
+{id:'f9',cat:'c6',t:'疲劳驾驶认定新规（2026年6月1日起）',lv:'重点',tags:['疲劳驾驶','新规'],c:'GA/T 2372—2026 起实施：不只是看驾驶时长，还看生理状态和生活轨迹\n连续驾驶超过4小时未休息，或休息不足20分钟，即属疲劳驾驶\n事故调查中，闭眼超时、精神恍惚、睡眠不足、服药驾驶等也可认定\n普通私家车一般不记分但可罚款200元，涉事故会加重定责、影响理赔\n!跑长途每2小时进服务区休息10-20分钟，比任何保险都管用',warn:'标准主要用于事故调查；客运车辆的夜间/累计驾驶认定不适用于普通私家车。'},
+{id:'f10',cat:'c6',t:'山路与长下坡',lv:'了解',tags:['山路','下坡'],c:'长下坡挂低挡或用动能回收，靠发动机制动控制车速\n不能空挡滑行，也不长时间连续踩刹车（会热衰减）\n弯道提前减速鸣笛，不占对向车道\n!刹车闻到焦糊味就靠边停车降温，别继续硬开',warn:''},
+
+{id:'g1',cat:'c7',t:'记分制度：周期、分值、清除',lv:'必读',tags:['记分','规则'],c:'记分周期12个月，满分12分，从初次领证之日起算\n现行分值只有5档：12分、9分、6分、3分、1分（已取消2分）\n周期内未满12分且罚款缴清，记分在周期结束时清除\n罚款没缴清的，相应记分转入下一个周期\n!记分不是年底清零，而是按你的领证日期算',warn:''},
+{id:'g2',cat:'c7',t:'一次记12分：这些事绝对不能碰',lv:'必读',tags:['12分','严重'],c:'饮酒后驾驶机动车\n造成致人轻伤以上或死亡的事故后逃逸（尚不构成犯罪）\n使用伪造、变造或他人号牌、行驶证、驾驶证\n驾驶其他载客汽车载人超过核定人数100%以上\n在高速、城市快速路倒车、逆行、穿越中央分隔带掉头\n代替实际驾驶人接受处罚和记分牟利\n!醉驾吊销驾照并追究刑责，5年内不得重新取得',warn:''},
+{id:'g3',cat:'c7',t:'一次记9分：私家车常见情形',lv:'必读',tags:['9分','违章'],c:'在高速公路或城市快速路上违法停车\n驾驶未悬挂号牌或故意遮挡、污损号牌的车辆上路\n驾驶与准驾车型不符的机动车\n7座以上载客汽车超员50%以上未达100%\n!临牌过期、车牌被雪或泥糊住，都可能被认定遮挡号牌',warn:''},
+{id:'g4',cat:'c7',t:'一次记6分：闯红灯是头号',lv:'必读',tags:['6分','闯红灯'],c:'闯红灯（不按交通信号灯指示通行）\n在高速或城市快速路违法占用应急车道行驶\n造成致人轻微伤或财产损失的交通事故后逃逸\n驾驶证被暂扣或扣留期间仍驾驶机动车\n普通机动车在高速/快速路超速20%-50%，或在普通道路超速50%以上\n!轻微剐蹭逃逸也是6分，还可能被认定全责',warn:''},
+{id:'g5',cat:'c7',t:'一次记3分：新手最容易中招',lv:'必读',tags:['3分','高频'],c:'开车拨打、接听手持电话\n行经人行横道不减速、不停车避让行人\n不按规定超车、让行，或普通道路逆行\n前方排队缓行时借道超车、占用对面车道、穿插等候车辆\n高速或城市快速路不按规定车道行驶\n车辆故障或事故停车后不按规定使用灯光、设置警告标志\n高速上低于规定最低时速\n!接电话用蓝牙/车载支架语音，不要手持操作',warn:''},
+{id:'g6',cat:'c7',t:'一次记1分：小疏忽也会累计',lv:'重点',tags:['1分','细节'],c:'驾驶人未按规定系安全带\n不按规定使用灯光\n违反禁令标志、禁止标线指示\n不按规定会车，或在普通道路不按规定倒车、掉头\n未按规定定期进行安全技术检验（私家车）\n!别小看1分，四次就是6分，学法减分也不是无限用',warn:''},
+{id:'g7',cat:'c7',t:'学法减分：一个周期最多减6分',lv:'重点',tags:['学法减分','减免'],c:'处理完违法记录后累积记分未满12分，可申请参加交通安全教育减分\n一个记分周期内累计最高扣减6分\n网上学习3日内累计满30分钟且考试合格，一次减1分\n现场学习满1小时且考试合格，一次减2分；交通安全公益活动满1小时减1分\n!实习期内、有满分教育记录或最近三个周期有酒驾/逃逸/买分卖分记录的，不予受理',warn:''},
+{id:'g8',cat:'c7',t:'记满12分怎么办',lv:'重点',tags:['满分','学习'],c:'驾驶证会被扣留，通知参加满分学习：为期7天的法律法规学习\n学习含现场、网络和自主学习，现场+网络累计不少于5天，其中现场不少于2天\n学习后参加科目一考试，合格且罚款缴清才清除记分、发还驾照\n一个周期内两次满12分或累计24-36分，还要加考科目三\n!满12分还继续开车，属于无证状态，出事故保险可能拒赔',warn:''},
+{id:'g9',cat:'c7',t:'处理违章的三个提醒',lv:'重点',tags:['违章处理','12123'],c:'用交管12123查询处理，处理前确认违法车辆和驾驶人信息\n同一辆车的多起违法可一次处理，记分累积计算；满12分后不能再处理其他车\n请人代记分、买分卖分属于违法，最高可罚5万元\n!罚款逾期不缴，记分会转入下一周期，别拖',warn:''},
+
+{id:'h1',cat:'c8',t:'事故发生第一分钟，按这三步做',lv:'必读',tags:['事故','应急'],c:'车靠边：开双闪，车能动就移到不妨碍交通的位置\n人撤离：所有人撤到路侧安全区域，尤其高速要撤到护栏外\n即报警：有人受伤先拨120，再拨122/110报警\n不要在车道内争吵、理论或翻后备箱找东西\n!人没伤、车能动的小事故，也要先确保安全再谈责任',warn:''},
+{id:'h2',cat:'c8',t:'三角警示牌怎么摆才有效',lv:'必读',tags:['警示牌','现场'],c:'普通道路：车后50-100米；高速公路：车后150米以外\n夜间或雨雾等恶劣天气：放到200米外，同时开示廓灯和后位灯\n反光面朝向来车方向，沿护栏外侧走过去摆放\n!摆放和取回时都要观察来车，别在车流中穿行',warn:''},
+{id:'h3',cat:'c8',t:'轻微事故快处：交管12123',lv:'必读',tags:['快处快赔','12123'],c:'适用：人未伤、车能动、双方证件齐全且均投保交强险的轻微财产损失事故\n入口：12123 APP → 更多 → 事故快处，或首页"事故视频快处"\n按提示定位、拍3-6张现场照片、拍双方证件、录入信息\n无争议可签名生成自行协商协议书；有争议申请民警在线定责\n!酒驾、无证、无牌、未年检、报废车、涉嫌骗保的不适用快处',warn:'高速上发生轻微事故，先把车移到服务区或驶离高速，做好防护再拍照。'},
+{id:'h4',cat:'c8',t:'现场拍照拍什么，四样不能少',lv:'必读',tags:['拍照','取证'],c:'全景：能看出两车位置、车道和道路走向\n碰撞部位：近距离拍清楚刮蹭、凹陷具体位置\n车牌：双方车牌都要清晰可见\n参照物：路面标线、路牌、红绿灯等能定位的画面\n!至少3张、最好6张；拍完立刻撤离，别占道等保险公司',warn:''},
+{id:'h5',cat:'c8',t:'常见事故责任划分',lv:'重点',tags:['责任','定责'],c:'追尾：一般后车全责（未保持安全距离）\n变道刮蹭：一般变道车全责\n逆行、闯红灯、违规掉头：一般由违法方担责\n路口转弯未让直行：转弯车担责\n!最终以交警出具的认定书为准，别现场口头认全责',warn:''},
+{id:'h6',cat:'c8',t:'保险报案与理赔流程',lv:'重点',tags:['保险','理赔'],c:'事故发生后尽快报案（多数公司要求48小时内），说明时间地点和损失\n交强险先在责任限额内赔付，超出部分由商业三者险补充\n查勘定损 → 维修 → 提交材料 → 赔付；轻微事故可用12123快处直接联动报案\n保存好现场照片、认定书、维修发票和对方联系方式\n!先撤离现场再报案，不要为等查勘在车道内久留',warn:''},
+{id:'h7',cat:'c8',t:'私了前先想清楚这三件事',lv:'重点',tags:['私了','风险'],c:'有人受伤不能私了，必须报警和叫救护车\n损失金额大、责任不清、对方无证或酒驾，不能私了\n私了也要拍照留证，写清时间地点、责任、金额并双方签字\n!现场私了后对方反悔，没有协议和照片就很被动',warn:''},
+{id:'h8',cat:'c8',t:'对事故认定有异议怎么办',lv:'了解',tags:['复核','认定书'],c:'收到道路交通事故认定书之日起3个工作日内提出书面复核申请\n同一事故的复核以一次为限，要写清异议理由和证据\n也可申请人民调解委员会调解，或向人民法院提起民事诉讼\n!逾期不申请，认定书就生效，再想改非常难',warn:''},
+
+{id:'i1',cat:'c9',t:'保养周期：别被4S店话术带跑',lv:'重点',tags:['保养','周期'],c:'首保按车辆手册，通常是5000km或6个月，以先到为准\n之后一般全合成机油每10000km或12个月，矿物油更短\n空气滤芯、空调滤芯、刹车油、冷却液按手册周期更换\n!最权威的依据是随车保养手册，不是别人的经验',warn:''},
+{id:'i2',cat:'c9',t:'轮胎检查：每月一次，含备胎',lv:'必读',tags:['轮胎','胎压'],c:'按车门框标签标注的胎压充气，不是轮胎侧壁的数字\n花纹磨到磨损标记（约1.6mm）就必须更换\n鼓包、割伤、多次补胎的胎要尽早换，别凑合\n!高速爆胎多来自胎压不当和带伤轮胎',warn:''},
+{id:'i3',cat:'c9',t:'油量与电量，别等到见底',lv:'重点',tags:['加油','充电'],c:'燃油车剩1/4箱就去加，避免临时找站和油灯焦虑\n新能源车电量低于20%就安排充电，冬天更要留余量\n长途前满油满电，规划好中途补能点\n!油灯亮后还能跑多远没有标准，别拿它赌',warn:''},
+{id:'i4',cat:'c9',t:'年检新规：6年内免上线',lv:'重点',tags:['年检','免检'],c:'新车6年内免上线检验，每2年申领检验标志即可\n第6年至第10年，每2年上线检验一次\n10年以上车辆每年检验一次\n!逾期未年检上路记1分，且事故可能影响理赔',warn:''},
+{id:'i5',cat:'c9',t:'车险怎么买才够用',lv:'重点',tags:['车险','三者险'],c:'交强险必须买，赔的是第三方的人身和财产损失\n第三者责任险建议200万以上，新手撞豪车或有人伤时差别巨大\n车损险按车价和预算决定；可附加医保外用药责任险\n续保别只看总价，看清免责条款和理赔服务\n!只买交强险，一次有人伤的事故就可能掏空积蓄',warn:''},
+{id:'i6',cat:'c9',t:'违法记录及时处理',lv:'重点',tags:['违法','处理'],c:'用12123定期查违法记录，别等到年检前才处理\n确认是自己的车和自己的驾驶行为再处理\n罚款在规定期限内缴纳，避免滞纳金和记分转入下周期\n!把车借给别人产生的违法，也要及时处理并明确责任',warn:''},
+{id:'i7',cat:'c9',t:'2026年交管便民新举措',lv:'了解',tags:['新规','便民'],c:'电子证照全面通用，路面查验、违法处理、事故快处可出示电子驾驶证\n轻微交通事故支持视频快处，12123上线大字版\n满分教育、审验教育支持异地网上变更\n国产新车上牌免查验，二手车过户一证通办\n!具体服务以你所在地交管部门实际开通情况为准',warn:''},
+
+{id:'j1',cat:'c10',t:'第一天别选这些路',lv:'必读',tags:['第一天','路线'],c:'避开早晚高峰、雨天、夜间和复杂立交\n不要第一天就上高架、高速或无信号的老城区窄路\n选一条白天车流中等、熟悉且好停车的路线，来回跑两遍\n!给自己一周过渡期，比任何技巧都重要',warn:''},
+{id:'j2',cat:'c10',t:'油门当刹车：最该防的单一错误',lv:'必读',tags:['油门','慌乱'],c:'右脚跟永远以脚跟为轴，脚不悬空、不左右乱挪\n慌乱时先踩刹车，自动挡车别想着"踩离合"\n停车、低速挪车、倒库时尤其容易错，注意力要集中\n!脚跟贴在地板上，是防止踩错最简单有效的习惯',warn:''},
+{id:'j3',cat:'c10',t:'方向盘打太多、回正不及时',lv:'重点',tags:['方向盘','手感'],c:'新手常一把打死，车速一快就画龙\n打多少回多少，回正时手扶着方向盘让它慢慢回\n低速挪车可以打死，但避免长时间保持极限位置\n!练车时在空场找"打-回"的手感，比上路练安全',warn:''},
+{id:'j4',cat:'c10',t:'只看导航不看路，最危险',lv:'必读',tags:['导航','分神'],c:'出发前设好目的地，把手机固定在视线不用离开路面的位置\n路口提前1-2公里并线，不要到跟前才急变道\n导航提示只在安全时听，复杂路口宁可错过也不要抢\n!因看手机导航追尾，前后车都躲不掉',warn:''},
+{id:'j5',cat:'c10',t:'犹豫不决比开得慢更危险',lv:'重点',tags:['决策','心态'],c:'变道、转弯、掉头前早观察早决定，别到路口才慌\n后车按喇叭不等于你做错了，按自己节奏来\n不确定就慢下来或停下来，法规和安全都站你这边\n!突然急刹和突然打方向，比慢十秒危险得多',warn:''},
+{id:'j6',cat:'c10',t:'停车后这三件事别忘',lv:'重点',tags:['停车','习惯'],c:'拉手刹（坡道按先手刹后P挡的顺序）\n关大灯、关空调、关车窗\n拔钥匙/熄火前确认挡位和电源关闭\n!忘关灯第二天电瓶没电，是最常见的"新车故障"',warn:''},
+{id:'j7',cat:'c10',t:'累了就停，别硬撑',lv:'必读',tags:['疲劳','长途'],c:'连续驾驶不超过4小时，中途休息至少20分钟\n犯困、频繁打哈欠、记不清刚才几公里，立刻进服务区\n咖啡只能顶一时，只有睡觉真正有效\n!2026年起事故调查会结合生理状态和生活轨迹认定疲劳驾驶',warn:''},
+{id:'j8',cat:'c10',t:'被催、被按喇叭，怎么稳住',lv:'重点',tags:['路怒','心态'],c:'后车催你时，把注意力放回自己前方和路况，不要回头看\n不跟人赌气、不故意不让、不斗气超车\n开错了就开错，安全的"绕一圈"比争一口气划算\n!路怒引发的事故，多数是本可以避免的',warn:''},
+{id:'j9',cat:'c10',t:'每周复盘一次，进步最快',lv:'了解',tags:['复盘','成长'],c:'每周花5分钟回想：哪次变道心慌、哪次停车不顺\n把不熟悉的操作挑出来，周末去空场专门练\n记录一次险情，比看十篇驾驶技巧有用\n!开车是手感活，刻意练几次比一直硬上路强',warn:''},
+
+];
+
+/* ============ 实操图解（内嵌 SVG） ============ */
+const SVGDEFS=`<defs>
+<marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#d92d20"/></marker>
+<marker id="ab" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1668dc"/></marker>
+</defs>`;
+function svgWrap(inner){return `<svg viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg">${SVGDEFS}<rect width="240" height="170" fill="#f8fafc"/>${inner}</svg>`}
+function carTop(x,y,rot,col,label){
+  return `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-13" y="-25" width="26" height="50" rx="6" fill="${col||'#1668dc'}" stroke="#0e4ea8" stroke-width="1"/><rect x="-9" y="-20" width="18" height="12" rx="3" fill="#dbeafe"/><rect x="-9" y="7" width="18" height="9" rx="2" fill="#dbeafe"/>${label?`<text x="0" y="3" font-size="9" fill="#fff" text-anchor="middle">${label}</text>`:''}</g>`;
+}
+function carSide(x,y,col){
+  return `<g transform="translate(${x},${y})"><path d="M-34,0 L-28,-14 L24,-14 L34,-2 L34,2 L-34,2 Z" fill="${col||'#1668dc'}" stroke="#0e4ea8" stroke-width="1"/><circle cx="-20" cy="4" r="6" fill="#334155"/><circle cx="20" cy="4" r="6" fill="#334155"/></g>`;
+}
+function arrow(x1,y1,x2,y2,col){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col==='b'?'#1668dc':'#d92d20'}" stroke-width="2" marker-end="url(#${col==='b'?'ab':'ar'})"/>`}
+function txt(x,y,s,col,size){return `<text x="${x}" y="${y}" font-size="${size||10}" fill="${col||'#d92d20'}">${s}</text>`}
+function slot(x,y,w,h,dash){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#64748b" stroke-width="1.5"${dash?' stroke-dasharray="4 3"':''}/>`}
+function trail(d){return `<path d="${d}" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/>`}
+function dot(x,y,c){return `<circle cx="${x}" cy="${y}" r="3" fill="${c||'#d92d20'}"/>`}
+function line(x1,y1,x2,y2,c,w,dash){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||'#94a3b8'}" stroke-width="${w||1}"${dash?' stroke-dasharray="3 3"':''}/>`}
+
+const DIAGRAMS={
+e1:{title:'倒车入库 · 右倒库分步',steps:[
+ {t:'起点就位',s:svgWrap(`${slot(140,88,56,65)}${txt(150,84,'目标车位','#64748b',9)}${carTop(80,55,0)}${arrow(90,80,125,105)}${txt(8,20,'车头朝上，距库角约1.5m')}${txt(8,36,'挂R挡，右脚备刹车')}`)},
+ {t:'右打满缓慢后退',s:svgWrap(`${slot(140,88,56,65)}${trail('M80,80 Q100,84 115,88')}${carTop(115,88,-35)}${txt(8,20,'方向盘向右打满')}${txt(8,36,'看右后视镜，控制速度')}`)},
+ {t:'留30cm，迅速回正',s:svgWrap(`${slot(140,88,56,65)}${dot(140,88)}${carTop(150,112,-8)}${arrow(156,120,143,92)}${txt(8,20,'右后轮距库角约30cm')}${txt(8,36,'迅速回正方向')}`)},
+ {t:'回正进库',s:svgWrap(`${slot(140,88,56,65)}${carTop(168,120,0)}${txt(8,20,'车身与库线平行后停车')}${txt(8,36,'前后留余量，拉手刹')}`)}
+]},
+e2:{title:'侧方停车 · 四步入库',steps:[
+ {t:'与前车平行',s:svgWrap(`${line(200,8,200,162,'#64748b',2)}${txt(204,20,'路沿','#64748b',9)}${slot(150,70,30,55,true)}${carTop(110,20,0,'#94a3b8')}${carTop(110,150,0,'#94a3b8')}${carTop(110,65,0)}${line(126,45,126,62,'#d92d20',1)}${txt(130,57,'30-50cm')}${txt(8,20,'与前车平行，距离30-50cm')}${txt(8,36,'挂R挡，准备右打满')}`)},
+ {t:'右打满后退',s:svgWrap(`${line(200,8,200,162,'#64748b',2)}${slot(150,70,30,55,true)}${carTop(110,20,0,'#94a3b8')}${carTop(110,150,0,'#94a3b8')}${trail('M110,65 Q120,72 128,90')}${carTop(128,90,-40)}${txt(8,20,'右打满缓慢后退')}${txt(8,36,'看右后视镜找库角')}`)},
+ {t:'看到库角回正',s:svgWrap(`${line(200,8,200,162,'#64748b',2)}${slot(150,70,30,55,true)}${dot(150,125)}${carTop(145,100,-10)}${txt(8,20,'右后轮压库角线时回正')}${txt(8,36,'保持直线后退')}`)},
+ {t:'左打满进库',s:svgWrap(`${line(200,8,200,162,'#64748b',2)}${slot(150,70,30,55,true)}${carTop(165,98,0)}${txt(8,20,'左打满进库，车身正即停')}${txt(8,36,'前后各留一拳距离')}`)}
+]},
+e3:{title:'垂直车位 · 车头朝外',steps:[
+ {t:'对准中线',s:svgWrap(`${slot(90,75,50,60)}${carTop(115,150,180)}${line(115,135,115,75,'#f59e0b',1,true)}${txt(8,20,'对准车位中线')}${txt(8,36,'车头朝车道，缓慢倒车')}`)},
+ {t:'慢速入库',s:svgWrap(`${slot(90,75,50,60)}${carTop(115,120,180)}${arrow(100,125,92,105,'b')}${arrow(130,125,138,105,'b')}${txt(8,20,'看左右后视镜')}${txt(8,36,'两侧距离均匀再退')}`)},
+ {t:'停放完成',s:svgWrap(`${slot(90,75,50,60)}${carTop(115,102,180)}${txt(8,20,'车头朝外，停放完成')}${txt(8,36,'拉手刹、关灯、熄火')}`)}
+]},
+e4:{title:'坡道停车 · 先手刹后P挡',steps:[
+ {t:'踩停',s:svgWrap(`${line(10,140,230,95,'#64748b',3)}${carSide(120,112)}${txt(8,20,'踩住刹车停稳')}${txt(8,36,'保持脚刹不松')}`)},
+ {t:'挂N拉手刹',s:svgWrap(`${line(10,140,230,95,'#64748b',3)}${carSide(120,112)}${arrow(140,122,155,112)}${txt(8,20,'挂N挡，拉紧手刹')}${txt(8,36,'上坡车轮向左打')}`)},
+ {t:'松脚刹再挂P',s:svgWrap(`${line(10,140,230,95,'#64748b',3)}${carSide(120,112)}${txt(8,20,'松脚刹让手刹受力')}${txt(8,36,'再挂P挡、熄火')}`)}
+]},
+d1:{title:'三秒跟车 · 参照物法',steps:[
+ {t:'数3秒',s:svgWrap(`${line(10,85,230,85,'#cbd5e1',22)}${line(100,58,100,112,'#f59e0b',2,true)}${txt(104,54,'参照物','#f59e0b',9)}${carTop(60,85,90,'#94a3b8')}${carTop(165,85,90)}${arrow(78,112,148,112,'b')}${txt(8,20,'前车过参照物 → 数3秒 → 你过')}${txt(8,150,'这就是安全跟车距离')}`)},
+ {t:'天气加倍',s:svgWrap(`${line(10,85,230,85,'#cbd5e1',22)}${carTop(40,85,90,'#94a3b8')}${carTop(100,85,90)}${txt(8,20,'晴/干燥：3秒')}${line(132,40,132,130,'#e2e8f0',1)}${carTop(155,85,90,'#94a3b8')}${carTop(222,85,90)}${txt(140,150,'雨雪雾/夜间：6秒以上')}`)}
+]},
+d2:{title:'变道三步 · 一灯二镜三回头',steps:[
+ {t:'打灯',s:svgWrap(`${line(10,50,230,50,'#e2e8f0',1)}${line(10,120,230,120,'#e2e8f0',1)}${carTop(70,85,90)}${dot(88,74,'#f59e0b')}${txt(8,20,'① 提前3秒打左转向灯')}${txt(8,150,'灯要先打，别边变边打')}`)},
+ {t:'看镜',s:svgWrap(`${line(10,50,230,50,'#e2e8f0',1)}${line(10,120,230,120,'#e2e8f0',1)}${carTop(95,85,90)}${arrow(92,72,60,50,'b')}${txt(8,20,'② 中央镜 + 左后视镜')}${txt(8,150,'判断后车速度和距离')}`)},
+ {t:'回头并线',s:svgWrap(`${line(10,50,230,50,'#e2e8f0',1)}${line(10,120,230,120,'#e2e8f0',1)}${trail('M95,85 Q115,80 135,55')}${carTop(135,55,90)}${dot(80,85)}${txt(8,20,'③ 回头扫盲区 → 平滑并线')}${txt(8,150,'一次只跨一条车道')}`)}
+]},
+b6:{title:'后视镜盲区 · 镜子看不到全部',steps:[
+ {t:'镜内可见区',s:svgWrap(`<polygon points="130,82 235,28 235,152" fill="#dbeafe" opacity="0.85"/><polygon points="130,90 235,62 235,118" fill="#bfdbfe" opacity="0.8"/>${carTop(120,90,90)}${txt(8,20,'蓝色：三个后视镜可见范围')}${txt(8,150,'调好镜子也不能全信')}`)},
+ {t:'真实盲区',s:svgWrap(`<polygon points="130,82 235,28 235,152" fill="#dbeafe" opacity="0.55"/><polygon points="145,100 220,108 220,148" fill="#fee2e2" opacity="0.95"/>${carTop(120,90,90)}${carTop(190,125,90,'#94a3b8')}${txt(8,20,'红色三角：后视镜盲区')}${txt(8,150,'变道前必须回头看一眼')}`)}
+]},
+c7:{title:'环岛通行 · 逆时针',steps:[
+ {t:'进岛让行',s:svgWrap(`<circle cx="120" cy="85" r="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/><circle cx="120" cy="85" r="52" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>${carTop(45,85,90)}${arrow(62,85,78,85,'b')}${txt(8,20,'进岛前打左转向灯')}${txt(8,150,'让岛内车辆先行')}`)},
+ {t:'逆时针绕行',s:svgWrap(`<circle cx="120" cy="85" r="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/><circle cx="120" cy="85" r="52" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>${carTop(120,33,270)}${arrow(150,41,95,41,'b')}${txt(8,20,'逆时针绕行')}${txt(8,150,'岛内不超车、不停车')}`)},
+ {t:'出岛打右灯',s:svgWrap(`<circle cx="120" cy="85" r="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/><circle cx="120" cy="85" r="52" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>${carTop(195,85,90)}${dot(180,94,'#f59e0b')}${txt(8,20,'出岛前打右转向灯')}${txt(8,150,'确认安全后驶出')}`)}
+]}
+};
+function diagramHTML(it){
+  const dg=DIAGRAMS[it.id];if(!dg)return '';
+  return `<div class="diagram"><div class="dtitle">${dg.title}</div><div class="steps">${dg.steps.map((st,i)=>`<div class="step"><div class="stepn">${i+1}. ${st.t}</div><div class="svgbox">${st.s}</div></div>`).join('')}</div></div>`;
+}
+
+const QUIZ=[
+{q:'闯红灯一次记多少分？',o:['3分','6分','12分'],a:1,e:'按公安部163号令，不按交通信号灯指示通行一次记6分，并处200元罚款。',cat:'c7'},
+{q:'开车时拨打、接听手持电话记多少分？',o:['1分','3分','6分'],a:1,e:'属于妨碍安全驾驶行为，一次记3分。用蓝牙或车载语音不算手持。',cat:'c7'},
+{q:'驾驶人未按规定系安全带记多少分？',o:['1分','3分','不记分'],a:0,e:'驾驶人未系安全带一次记1分；乘客不系一般不记驾驶人的分，但同样危险。',cat:'c7'},
+{q:'在高速公路上违法停车记多少分？',o:['3分','6分','9分'],a:2,e:'高速公路或城市快速路违法停车一次记9分，且极易引发追尾。',cat:'c7'},
+{q:'在高速公路上倒车、逆行记多少分？',o:['6分','9分','12分'],a:2,e:'高速或城市快速路倒车、逆行、穿越中央分隔带掉头，一次记12分。',cat:'c7'},
+{q:'普通道路超速20%以上未达50%，记多少分？',o:['3分','6分','12分'],a:0,e:'普通机动车在高速/快速路以外的道路超速20%-50%，一次记3分。',cat:'c7'},
+{q:'行经人行横道不按规定避让行人，记多少分？',o:['1分','3分','6分'],a:1,e:'不按规定减速、停车、避让行人，一次记3分。右转遇到斑马线行人也要让。',cat:'c7'},
+{q:'一个记分周期内，学法减分最多能减多少分？',o:['3分','6分','12分'],a:1,e:'处理完违法且未满12分时可申请，一个周期累计最高扣减6分。',cat:'c7'},
+{q:'记分周期从哪一天开始计算？',o:['每年1月1日','初次领取驾驶证之日','购买机动车之日'],a:1,e:'记分周期12个月，从初次领证之日起连续计算，不是自然年。',cat:'c7'},
+{q:'红色箭头右转灯亮时，可以右转吗？',o:['绝对不能','只要不妨碍就行','看有没有行人'],a:0,e:'箭头红灯是专用信号，亮时对应方向禁止通行，右转也算闯红灯记6分。',cat:'c3'},
+{q:'圆形红灯亮时，右转车辆怎么处理？',o:['任何情况都不能右转','不妨碍被放行的车辆和行人时可以右转','必须等绿灯'],a:1,e:'圆形红灯右转在不妨碍时被允许；但有红色箭头右转灯时禁止。',cat:'c3'},
+{q:'黄灯亮起时，已经越过停止线的车辆应该？',o:['继续通行','立即停车','倒车退回'],a:0,e:'黄灯亮时已越过停止线的可以继续通行；未越线的应停车等待。',cat:'c3'},
+{q:'变道的正确顺序是？',o:['打灯→看镜→回头扫盲区→平滑打方向','直接打方向过去','先看后视镜再随便变'],a:0,e:'一灯二镜三回头，转向灯提前3秒以上；一次只跨一条车道。',cat:'c4'},
+{q:'"三秒跟车法"指的是？',o:['前车过参照物后数3秒你再过','保持3米距离','每3分钟看一次后视镜'],a:0,e:'前车经过参照物后数3秒你才经过即为安全距离，雨雪夜间要加倍。',cat:'c4'},
+{q:'正常情况下应该从哪一侧超车？',o:['左侧','右侧','哪边空从哪边'],a:0,e:'一律左侧超车；右侧超车记3分且大车右侧盲区极大。',cat:'c4'},
+{q:'调好三个后视镜后，变道还需要回头看吗？',o:['不需要了','需要，快速扫一眼盲区','只在晚上需要'],a:1,e:'后视镜总有盲区，变道前必须回头扫一眼侧后方。',cat:'c2'},
+{q:'高速上错过出口，正确做法是？',o:['立刻倒车回去','继续到下一个出口再折返','穿越中央分隔带掉头'],a:1,e:'高速倒车、逆行、穿越中央分隔带掉头一次记12分，只能继续往前。',cat:'c6'},
+{q:'高速发生故障或事故，三角警示牌应放在车后？',o:['10米左右','150米外，夜间雨雾200米外','500米外'],a:1,e:'高速150米以外，夜间或恶劣天气200米外；人员必须撤到护栏外。',cat:'c8'},
+{q:'发生事故后，第一个正确动作是？',o:['在车道内先争责任','车靠边、人撤离、即报警','等保险公司到场'],a:1,e:'先开双闪把车移开、人员撤到安全处，再报警。二次事故往往更致命。',cat:'c8'},
+{q:'下列哪种情形不适用轻微事故快处？',o:['人未伤、车能动','双方证件齐全且均有交强险','其中一方酒驾'],a:2,e:'酒驾、无证、无牌、未年检、报废车、涉嫌骗保等不适用快处快赔。',cat:'c8'},
+{q:'对事故认定有异议，应在收到认定书后多久申请复核？',o:['3个工作日内','30天内','半年内'],a:0,e:'收到认定书之日起3个工作日内提出书面复核申请，同一事故以一次为限。',cat:'c8'},
+{q:'事故现场拍照，以下哪项不是必须的？',o:['两车位置全景','碰撞部位特写','双方车牌','驾驶员自拍'],a:3,e:'至少拍全景、碰撞部位、车牌和参照标线；驾驶员自拍没有取证价值。',cat:'c8'},
+{q:'连续驾驶超过几小时未休息属于疲劳驾驶？',o:['2小时','4小时','6小时'],a:1,e:'连续驾驶超过4小时未休息，或休息不足20分钟即属疲劳驾驶；2026年起事故调查还会结合生理状态判定。',cat:'c6'},
+{q:'前方排队缓行时穿插等候车辆，记多少分？',o:['1分','3分','6分'],a:1,e:'借道超车、占用对面车道、穿插等候车辆一次记3分。',cat:'c7'},
+{q:'在高速公路占用应急车道行驶，记多少分？',o:['3分','6分','9分'],a:1,e:'高速或城市快速路违法占用应急车道行驶一次记6分。',cat:'c7'},
+{q:'起步时忘记松开手刹，最可能的结果是？',o:['更省油','损伤刹车片并闻到焦味','加速更快'],a:1,e:'带手刹行驶会磨损刹车片、产生高温，务必养成起步检查习惯。',cat:'c2'},
+{q:'前挡风玻璃起雾，最快有效的处理是？',o:['空调冷风+外循环吹前挡','用手或抹布擦','打开远光灯'],a:0,e:'冷风除雾几秒见效；边开车边擦雾气更危险。',cat:'c2'},
+{q:'自动挡车没停稳就挂R挡，后果是？',o:['完全没问题','可能损伤变速箱','更省油'],a:1,e:'必须车完全停住再挂R挡，否则变速箱可能大修。',cat:'c2'},
+{q:'实习期内记满12分，会怎样？',o:['注销实习准驾车型资格','只是罚款','没有任何影响'],a:0,e:'实习期内记满12分将注销实习准驾车型资格，必须重新考。',cat:'c1'},
+{q:'一个记分周期内累积记满12分，需要？',o:['参加7天满分学习并考科目一','什么都不用做','只缴罚款即可'],a:0,e:'会被扣证，参加为期7天的满分学习，考试合格且罚款缴清才发还。',cat:'c7'}
+
+];
+
+const CHECKLIST=[
+ {g:'证件与随身物品',items:['驾驶证（或电子驾驶证）','行驶证','交强险/商业险保单信息','手机 + 支架 + 充电线','三角警示牌（确认在车上）']},
+ {g:'车况绕行一圈',items:['四个轮胎胎压正常、无鼓包破损','车灯齐全：近光、刹车灯、转向灯','车牌清晰无遮挡','车底无漏油漏液','车门、后备箱关严']},
+ {g:'上车后调整',items:['座椅：脚能踩到底刹车，手腕搭住方向盘上沿','左右后视镜 + 中央后视镜','系好安全带（驾驶人记1分）','仪表盘无红色报警灯','方向盘、踏板周围无杂物']},
+ {g:'出发前确认',items:['导航已设好目的地、路线提前看一遍','油量/电量够用','目的地停车位心里有数','调好空调与除雾，避免分神']}
+];
+
+/* ============ 状态 ============ */
+const K='nd_';
+function load(k,d){try{return JSON.parse(localStorage.getItem(K+k))||d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}
+let FAV=new Set(load('fav',[])),DONE=new Set(load('done',[]));
+let QSTAT=load('quiz',{c:0,t:0});
+let state={cat:'all',filter:'all',q:'',view:'home',open:new Set()};
+let quizQs=[],quizAns={};
+
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function hl(s,q){s=esc(s);if(!q)return s;try{const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');return s.replace(re,'<mark>$1</mark>')}catch(e){return s}}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function byId(id){return DATA.find(x=>x.id===id)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ============ 知识库 ============ */
+function renderCats(){
+  document.getElementById('cats').innerHTML='<div class="cat" data-cat="all" style="grid-column:1/-1"><span class="num">全</span><h3>全部知识</h3><p>共 '+DATA.length+' 条 · 点击分类筛选</p></div>'+
+    CATS.map((c,i)=>{const n=DATA.filter(x=>x.cat===c.id).length;return '<div class="cat" data-cat="'+c.id+'"><span class="num">'+(i+1)+'</span><h3>'+c.name+'</h3><p>'+c.desc+' · '+n+'条</p></div>'}).join('');
+  document.querySelectorAll('.cat').forEach(el=>el.onclick=()=>{state.cat=el.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.style.borderColor='');el.style.borderColor='var(--brand)';renderList()});
+}
+function match(it){
+  if(state.cat!=='all'&&it.cat!==state.cat)return false;
+  if(state.filter==='fav'&&!FAV.has(it.id))return false;
+  if(state.filter==='undone'&&DONE.has(it.id))return false;
+  if(state.q){const s=(it.t+it.tags.join('')+it.c+(it.warn||'')).toLowerCase();if(!s.includes(state.q.toLowerCase()))return false}
+  return true;
+}
+function itemHTML(it){
+  const fav=FAV.has(it.id),done=DONE.has(it.id),open=state.open.has(it.id)||!!state.q;
+  const lv=it.lv==='必读'?'must':it.lv==='重点'?'key':'info';
+  const pts=it.c.split('\n').map(p=>{const w=p.startsWith('!');return '<div class="pt'+(w?' warn':'')+'">'+hl(w?p.slice(1):p,state.q)+'</div>'}).join('');
+  return '<article class="card'+(done?' done':'')+(open?' open':'')+'" data-id="'+it.id+'">'+
+    '<div class="chead" data-toggle="'+it.id+'">'+
+      '<span class="badge '+lv+'">'+it.lv+'</span>'+
+      '<h3>'+hl(it.t,state.q)+'</h3>'+
+      '<span class="tags">'+it.tags.map(x=>'<em>'+esc(x)+'</em>').join('')+'</span>'+
+      '<span class="acts">'+
+        '<button class="ico'+(fav?' on':'')+'" data-fav="'+it.id+'" title="收藏">★</button>'+
+        '<button class="ico'+(done?' doneon':'')+'" data-done="'+it.id+'" title="标记已掌握">✓</button>'+
+        '<span class="arw">▾</span>'+
+      '</span>'+
+    '</div>'+
+    '<div class="cbody">'+pts+(it.warn?'<div class="warnbox">'+hl(it.warn,state.q)+'</div>':'')+diagramHTML(it)+'</div>'+
+  '</article>';
+}
+function renderList(){
+  const arr=DATA.filter(match);
+  document.getElementById('list').innerHTML=arr.length?arr.map(itemHTML).join(''):'<div class="empty">没有匹配的内容，换个关键词或筛选条件试试。</div>';
+  document.querySelectorAll('[data-toggle]').forEach(el=>el.onclick=e=>{
+    if(e.target.dataset.fav||e.target.dataset.done)return;
+    const id=el.dataset.toggle;state.open.has(id)?state.open.delete(id):state.open.add(id);
+    el.parentElement.classList.toggle('open');
+  });
+  document.querySelectorAll('[data-fav]').forEach(el=>el.onclick=e=>{e.stopPropagation();const id=el.dataset.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);save('fav',[...FAV]);renderList();stat()});
+  document.querySelectorAll('[data-done]').forEach(el=>el.onclick=e=>{e.stopPropagation();const id=el.dataset.done;DONE.has(id)?DONE.delete(id):DONE.add(id);save('done',[...DONE]);renderList();stat()});
+  document.querySelectorAll('.svgbox').forEach(el=>el.onclick=()=>{
+    const lb=document.createElement('div');lb.className='lightbox';
+    lb.innerHTML='<div class="lbclose">点击任意处关闭</div>'+el.innerHTML;
+    document.body.appendChild(lb);lb.onclick=()=>lb.remove();
+  });
+}
+function stat(){
+  document.getElementById('s-total').textContent=DATA.length;
+  document.getElementById('s-done').textContent=DONE.size;
+  document.getElementById('s-fav').textContent=FAV.size;
+  document.getElementById('s-quiz').textContent=QSTAT.t?Math.round(QSTAT.c/QSTAT.t*100):0;
+}
+
+/* ============ 自测 ============ */
+function newQuiz(){quizQs=shuffle(QUIZ).slice(0,10);quizAns={};renderQuiz()}
+function renderQuiz(){
+  document.getElementById('qstat').textContent='已答 '+Object.keys(quizAns).length+' 题 · 正确 '+Object.values(quizAns).filter(x=>x.ok).length+' 题';
+  document.getElementById('qlist').innerHTML=quizQs.map((q,i)=>{
+    const a=quizAns[i];
+    return '<div class="qcard'+(a?' answered':'')+'">'+
+      '<div class="qtitle">'+(i+1)+'. '+esc(q.q)+'</div>'+
+      '<div class="opts">'+q.o.map((o,j)=>{
+        let cls='opt';
+        if(a){if(j===q.a)cls+=' right';else if(j===a.pick)cls+=' wrong'}
+        else if(a&&a.pick===j)cls+=' sel';
+        return '<button class="'+cls+'" data-q="'+i+'" data-o="'+j+'">'+String.fromCharCode(65+j)+'. '+esc(o)+'</button>'
+      }).join('')+'</div>'+
+      '<div class="explain">'+(a&&a.ok?'回答正确。':'正确答案：'+String.fromCharCode(65+q.a)+'。')+' '+esc(q.e)+'</div>'+
+    '</div>';
+  }).join('');
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.q,j=+b.dataset.o;if(quizAns[i])return;
+    const ok=j===quizQs[i].a;quizAns[i]={pick:j,ok};QSTAT.t++;if(ok)QSTAT.c++;save('quiz',QSTAT);renderQuiz();stat();
+  });
+}
+
+/* ============ 出车清单 ============ */
+function renderCheck(){
+  const key='check_'+today(),checked=new Set(load(key,[]));
+  document.getElementById('cdate').textContent=today()+' 出车检查 · 勾选状态每天自动重置';
+  let total=0,done=0;
+  document.getElementById('clist').innerHTML=CHECKLIST.map((g,gi)=>{
+    total+=g.items.length;
+    const rows=g.items.map((it,ii)=>{const id=gi+'-'+ii;if(checked.has(id))done++;return '<label class="citem'+(checked.has(id)?' checked':'')+'"><input type="checkbox" data-c="'+id+'"'+(checked.has(id)?' checked':'')+'><span>'+esc(it)+'</span></label>'}).join('');
+    return '<div class="cgroup"><h3>'+g.g+'</h3>'+rows+'</div>';
+  }).join('');
+  document.getElementById('cbar').style.width=(total?done/total*100:0)+'%';
+  document.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{
+    const s=new Set(load(key,[]));el.checked?s.add(el.dataset.c):s.delete(el.dataset.c);save(key,[...s]);renderCheck();
+  });
+}
+
+/* ============ 事件 ============ */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  state.view=t.dataset.view;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='view-'+state.view));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+document.getElementById('q').oninput=e=>{state.q=e.target.value.trim();renderList()};
+document.getElementById('qclr').onclick=()=>{document.getElementById('q').value='';state.q='';renderList()};
+document.querySelectorAll('[data-f]').forEach(el=>el.onclick=()=>{
+  state.filter=el.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===el));renderList();
+});
+document.getElementById('reset').onclick=()=>{if(confirm('清空所有收藏和已掌握标记？此操作不可撤销。')){FAV.clear();DONE.clear();save('fav',[]);save('done',[]);renderList();stat()}};
+document.getElementById('qnew').onclick=newQuiz;
+document.getElementById('qreset').onclick=()=>{if(confirm('重置自测成绩？')){QSTAT={c:0,t:0};save('quiz',QSTAT);newQuiz();stat()}};
+document.getElementById('creset').onclick=()=>{if(confirm('重置今日清单？')){save('check_'+today(),[]);renderCheck()}};
+
+renderCats();renderList();stat();newQuiz();renderCheck();
+</script>
+</body>
+</html>
