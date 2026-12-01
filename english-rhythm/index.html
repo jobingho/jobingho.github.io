@@ -78,6 +78,18 @@ label.sw input{width:17px;height:17px;accent-color:var(--blue)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .empty{font-size:13px;color:var(--muted);text-align:center;padding:18px 8px}
 .kbd{display:inline-block;background:#f1f4fa;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px;color:var(--muted)}
+.rule-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.rule-tag{border:1px solid #bfd3ff;background:var(--blue-soft);color:var(--blue);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.rule-card h2{color:var(--blue)}
+.rule-points{font-size:14px;line-height:1.8;color:#33415c;margin:0 0 12px;padding-left:20px}
+.rule-points li{margin-bottom:5px}
+.mnemonic{background:#fff7e6;border-left:3px solid var(--amber);padding:10px 12px;border-radius:0 10px 10px 0;font-size:13px;color:#805000;margin-bottom:12px;line-height:1.6}
+.rule-examples{display:flex;flex-direction:column;gap:6px}
+.ex-label{font-size:12px;color:var(--muted);margin-bottom:2px}
+.ex-btn{border:1px solid var(--line);background:#f9fafc;border-radius:10px;padding:9px 11px;text-align:left;font-size:13px;cursor:pointer;color:var(--ink);line-height:1.45}
+.ex-btn:active{background:#eef3ff}
+.rule-card.flash{animation:flashcard 1.4s ease-out}
+@keyframes flashcard{0%{box-shadow:0 0 0 4px rgba(37,99,235,.45)}100%{box-shadow:var(--shadow)}}
 @media(min-width:620px){.app{padding-top:24px}h1{font-size:25px}}
 </style>
 </head>
@@ -89,9 +101,10 @@ label.sw input{width:17px;height:17px;accent-color:var(--blue)}
   </header>
 
   <nav class="tabs">
-    <button class="tab on" data-tab="library">内置句库</button>
-    <button class="tab" data-tab="paste">粘贴句子</button>
+    <button class="tab on" data-tab="library">句库</button>
+    <button class="tab" data-tab="paste">粘贴</button>
     <button class="tab" data-tab="score">练习</button>
+    <button class="tab" data-tab="rules">规则</button>
   </nav>
 
   <section id="view-library">
@@ -155,12 +168,21 @@ label.sw input{width:17px;height:17px;accent-color:var(--blue)}
     <div class="card">
       <h2><span class="dot"></span>节奏提示</h2>
       <div class="tip" id="tipText"></div>
-      <div class="row">
+      <div class="rule-tags" id="ruleTags"></div>
+      <div class="row" style="margin-top:12px">
         <button class="btn ghost sm" id="resetBtn">↺ 恢复原始标注</button>
         <button class="btn ghost sm" id="copyBtn">复制标注文本</button>
         <button class="btn line sm" id="favBtn">♡ 收藏</button>
       </div>
     </div>
+  </section>
+
+  <section id="view-rules" hidden>
+    <div class="card">
+      <h2><span class="dot"></span>朗读规则速查</h2>
+      <div class="hint" style="margin-top:0">练每句话时，下面会列出这句用到的规则；点标签可以跳到这里看详细解释。点规则里的例句可以直接回去练。</div>
+    </div>
+    <div id="ruleCards"></div>
   </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -273,6 +295,37 @@ C('c27','礼貌表达',"I appreciate your help.",[1,3],{},{3:'down'},"appreciate
 C('c28','礼貌表达',"No worries, take your time.",[0,1,2,4],{1:1},{1:'down',4:'down'},"No worries 一组，take your time 一组；两组之间停顿，语气就松弛了。")
 ];
 var CATS=['全部','问路交通','点餐购物','日常闲聊','礼貌表达'];
+var RULES=[
+{id:'pause',name:'停顿',title:'01 停顿：按意思断，不按字数断',
+ points:['一句话先分成几个“意群”，每个意群表达一个完整意思。','逗号处短停 /，句号、问号、叹号处长停 //。','and / but / so 这类连词前面通常停一下，给听者反应时间。','超过七八个词就该换一口气，别一口气念到底。'],
+ mnemonic:'口诀：逗号小停，句号大停，连词前面喘口气。',
+ examples:['c1','c7','c21']},
+{id:'stress',name:'重读',title:'02 重读：实词重，虚词轻',
+ points:['名词、动词、形容词、副词、数字、疑问词是实词，要重读。','冠词 a/the、介词、代词、助动词、连词是虚词，轻轻带过。','每个意群只有一个“最重要”的词读得最重，其他实词次重。','想纠正或对比时，任何词都可以临时重读。'],
+ mnemonic:'口诀：实词站中间，虚词靠边站；一句一个最重音。',
+ examples:['c3','c13','c20']},
+{id:'tone',name:'语调',title:'03 语调：升还是降，看句子想干什么',
+ points:['陈述句、感叹句：句尾降调 ↘，表示话说完了。','一般疑问句（能用 Yes/No 回答）：句尾升调 ↗，表示在确认。','特殊疑问句（what / where / how…）：句尾降调 ↘，别往上飘。','选择疑问句：前一项升 ↗，最后一项降 ↘。','反意疑问句：前半降 ↘，后半升 ↗（征求同意）。','先降后升 ↘↗ 表示犹豫、不确定、话没说完。'],
+ mnemonic:'口诀：确认往上，说完往下；犹豫先降后升。',
+ examples:['c2','c4','c16','c22']},
+{id:'link',name:'连读',title:'04 连读与弱读：让词粘起来',
+ points:['前一个词以辅音结尾、后一个词以元音开头，直接连起来读：get_up、look_at。','元音结尾接元音开头，中间滑一个很轻的 /j/ 或 /w/：I_am、go_on。','弱读词常缩成一个音：want to → wanna，going to → gonna，听懂即可，正式场合读清楚。','连读不是把词吃掉，而是不留停顿地滑过去。'],
+ mnemonic:'口诀：辅音接元音，滑过去；虚词读快，实词读清。',
+ examples:['c25','c8','c13']},
+{id:'rhythm',name:'节奏',title:'05 节奏感：重音之间大致等距离',
+ points:['英语靠“重音计时”：不管中间夹几个弱读词，重音之间的时间间隔差不多。','所以虚词要又快又轻，把时间让给重音，不能逐词平均用力。','练的时候可以先只拍重音的节拍，再把词填进去。','句子越生硬，往往不是发音不准，而是每个词都读得太完整。'],
+ mnemonic:'口诀：重音打拍子，虚词顺风过。',
+ examples:['c18','c28','c11']}
+];
+var RULE_MAP={
+ c1:['pause','tone'],c2:['tone','stress'],c3:['stress','link'],c4:['tone','stress'],
+ c5:['pause','tone'],c6:['stress','tone'],c7:['pause','stress'],c8:['link','stress'],
+ c9:['pause','stress'],c10:['tone','stress'],c11:['pause','rhythm'],c12:['pause','tone'],
+ c13:['stress','tone','link'],c14:['tone','stress'],c15:['pause','tone'],c16:['pause','tone'],
+ c17:['stress','tone'],c18:['stress','rhythm'],c19:['stress','rhythm'],c20:['stress','tone'],
+ c21:['pause','rhythm'],c22:['pause','tone'],c23:['tone','stress'],c24:['stress','tone'],
+ c25:['link','stress'],c26:['stress','tone'],c27:['stress','rhythm'],c28:['pause','rhythm']
+};
 var store=getStore();
 var favs=store.favs||[],history=store.history||[],edits=store.edits||{};
 var state={tab:'library',cat:'全部',cur:null,hide:false};
@@ -313,11 +366,55 @@ function autoTip(tokens){
   return s;
 }
 function isFav(cur){return favs.indexOf(keyOf(cur))>=0;}
+function tagsFor(cur){
+  if(cur.curated&&RULE_MAP[cur.id])return RULE_MAP[cur.id];
+  var t=cur.tokens||[],a=[];
+  if(t.some(function(x){return x.pause>0;}))a.push('pause');
+  if(t.some(function(x){return x.stress;}))a.push('stress');
+  if(t.some(function(x){return x.tone;}))a.push('tone');
+  if(t.some(function(x){return x.link;}))a.push('link');
+  a.push('rhythm');return a;
+}
+function renderRuleTags(){
+  var box=document.getElementById('ruleTags');box.innerHTML='';
+  if(!state.cur)return;
+  tagsFor(state.cur).forEach(function(id){
+    var r=RULES.filter(function(x){return x.id===id;})[0];if(!r)return;
+    var b=document.createElement('button');b.className='rule-tag';b.textContent='# '+r.name;
+    b.onclick=function(){showRule(id);};box.appendChild(b);
+  });
+}
+function renderRules(){
+  var box=document.getElementById('ruleCards');box.innerHTML='';
+  RULES.forEach(function(r){
+    var card=document.createElement('div');card.className='card rule-card';card.id='rule-'+r.id;
+    var h=document.createElement('h2');h.innerHTML='<span class="dot"></span>'+esc(r.title);card.appendChild(h);
+    var ul=document.createElement('ul');ul.className='rule-points';
+    r.points.forEach(function(p){var li=document.createElement('li');li.textContent=p;ul.appendChild(li);});card.appendChild(ul);
+    var m=document.createElement('div');m.className='mnemonic';m.textContent=r.mnemonic;card.appendChild(m);
+    var lab=document.createElement('div');lab.className='ex-label';lab.textContent='例句（点一下直接练）：';card.appendChild(lab);
+    var ex=document.createElement('div');ex.className='rule-examples';
+    r.examples.forEach(function(id){
+      var item=LIB.filter(function(x){return x.id===id;})[0];if(!item)return;
+      var b=document.createElement('button');b.className='ex-btn';b.textContent=item.text;
+      b.onclick=function(){openCur(applyCurated(item));};ex.appendChild(b);
+    });
+    card.appendChild(ex);box.appendChild(card);
+  });
+}
+function showRule(id){
+  switchTab('rules');
+  var el=document.getElementById('rule-'+id);
+  if(el){
+    el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+    el.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+}
 
 /* ---------- 渲染 ---------- */
 function switchTab(name){
   state.tab=name;
-  ['library','paste','score'].forEach(function(v){
+  ['library','paste','score','rules'].forEach(function(v){
     document.getElementById('view-'+v).hidden=(v!==name);
   });
   var tabs=document.querySelectorAll('.tab');
@@ -385,7 +482,7 @@ function openCur(cur){
   state.cur=cur;
   document.getElementById('originalText').textContent=cur.text;
   document.getElementById('tipText').textContent=cur.tip||autoTip(cur.tokens);
-  renderScore();updateFavBtn();
+  renderScore();renderRuleTags();updateFavBtn();
   document.getElementById('hideMarks').checked=false;
   document.getElementById('score').classList.remove('hide-marks');
   switchTab('score');
@@ -487,7 +584,7 @@ document.getElementById('resetBtn').onclick=function(){
   delete edits[keyOf(state.cur)];
   var fresh=baseline(state.cur);
   state.cur.tokens=fresh.tokens;state.cur.tip=fresh.tip;
-  saveEdits();renderScore();
+  saveEdits();renderScore();renderRuleTags();
   document.getElementById('tipText').textContent=state.cur.tip||autoTip(state.cur.tokens);
   toast('已恢复原始标注');
 };
@@ -506,13 +603,14 @@ if(window.speechSynthesis){
   loadVoices();
   if(window.speechSynthesis.onvoiceschanged!==undefined)window.speechSynthesis.onvoiceschanged=loadVoices;
 }
-renderChips();renderLibrary();renderHistory();
+renderChips();renderLibrary();renderHistory();renderRules();renderRuleTags();
 if(location.hash==='#score')switchTab('score');
+if(location.hash==='#rules')switchTab('rules');
 if(!state.cur){
   var first=applyCurated(LIB[0]);state.cur=first;
   document.getElementById('originalText').textContent=first.text;
   document.getElementById('tipText').textContent=first.tip;
-  renderScore();updateFavBtn();
+  renderScore();renderRuleTags();updateFavBtn();
 }
 })();
 </script>
