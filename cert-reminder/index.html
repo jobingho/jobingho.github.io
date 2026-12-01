@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>证照到期提醒工具</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1f2937; --ink2:#5b6573; --ink3:#8b95a3;
+    --line:#e5e9f0; --brand:#2f6fed; --brand-soft:#eaf1ff;
+    --red:#d92d20; --red-soft:#fee4e2; --orange:#dc6803; --orange-soft:#fef0c7;
+    --yellow:#b54708; --yellow-soft:#fffaeb; --green:#067647; --green-soft:#d1fadf;
+    --gray-soft:#f2f4f7; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+  h1{font-size:24px;margin:0 0 4px;letter-spacing:.5px}
+  .sub{color:var(--ink2);font-size:13px}
+  .today{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;color:var(--ink2);font-size:13px;box-shadow:var(--shadow)}
+  .today b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .privacy{background:var(--brand-soft);border:1px solid #cddcff;color:#1e40af;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-bottom:18px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .stat .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat .l{color:var(--ink2);font-size:12.5px;margin-top:4px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .panel h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .panel h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--brand)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+  label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:5px}
+  input,select,button{font-family:inherit;font-size:14px}
+  input[type=date],input[type=text],select{width:100%;height:38px;padding:0 10px;border:1px solid #d5dbe4;border-radius:8px;background:#fff;color:var(--ink);outline:none}
+  input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+  button{height:38px;padding:0 16px;border:1px solid #d5dbe4;background:#fff;color:var(--ink);border-radius:8px;cursor:pointer;white-space:nowrap}
+  button:hover{border-color:var(--brand);color:var(--brand)}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  button.primary:hover{background:#1d5bd8;color:#fff}
+  button.ghost{border-color:transparent;background:transparent;color:var(--ink2);padding:0 8px;height:30px}
+  button.ghost:hover{color:var(--brand);background:var(--brand-soft)}
+  button.danger{color:var(--red);border-color:#f3c4c0}
+  button.danger:hover{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .infer{margin-top:14px;background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .infer summary{cursor:pointer;color:var(--brand);font-size:13px;font-weight:600;outline:none}
+  .infer .grid{margin-top:12px}
+  .hint{font-size:12px;color:var(--ink3);margin-top:8px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:960px}
+  th,td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;color:var(--ink2);font-weight:600;background:#fafbfd;white-space:nowrap}
+  tbody tr:hover{background:#fbfcff}
+  .name{font-weight:600}
+  .holder{font-size:12px;color:var(--ink3)}
+  .date{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .b-expired{background:var(--red-soft);color:var(--red)}
+  .b-30{background:var(--red-soft);color:var(--red)}
+  .b-60{background:var(--orange-soft);color:var(--orange)}
+  .b-90{background:var(--yellow-soft);color:var(--yellow)}
+  .b-safe{background:var(--green-soft);color:var(--green)}
+  .b-long{background:var(--gray-soft);color:var(--ink2)}
+  .stage{font-size:12px;color:var(--ink2);max-width:210px}
+  .ops{white-space:nowrap}
+  .empty{text-align:center;color:var(--ink3);padding:34px 10px}
+  .empty button{margin-top:10px}
+  .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:4px}
+  .step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fafbfd}
+  .step b{display:block;margin-bottom:4px;font-size:13px}
+  .step p{margin:0;color:var(--ink2);font-size:12.5px}
+  .rule-table{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .rule-table th,.rule-table td{border-bottom:1px solid var(--line);padding:9px 12px}
+  .rule-table tr:last-child td{border-bottom:none}
+  ul.clean{margin:6px 0 0;padding-left:20px;color:var(--ink2);font-size:13px}
+  ul.clean li{margin:5px 0}
+  .note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-top:12px}
+  .overlay{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.on{display:flex}
+  .modal{background:#fff;border-radius:14px;width:min(760px,100%);max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(16,24,40,.25)}
+  .modal-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+  .modal-h h3{margin:0;font-size:17px}
+  .modal-b{padding:18px 20px}
+  .sec{margin-bottom:18px}
+  .sec h4{font-size:14px;margin:0 0 8px;color:var(--brand)}
+  .sec p{margin:0 0 8px;color:var(--ink2);font-size:13px}
+  .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13px;background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+  .kv .k{color:var(--ink3)}
+  footer{color:var(--ink3);font-size:12px;text-align:center;margin-top:26px}
+  @media(max-width:640px){.wrap{padding:18px 12px 40px}h1{font-size:20px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>证照到期提醒工具</h1>
+      <div class="sub">填入到期日，自动生成 90 / 60 / 30 天三级提醒，按紧急度排序</div>
+    </div>
+    <div class="today">今天：<b id="todayText"></b></div>
+  </header>
+
+  <div class="privacy">隐私说明：只填<b>证件名称与到期日</b>，不要填证件号码、照片、精确住址。数据只保存在本机浏览器，不上传、不联网。</div>
+
+  <div class="cards" id="cards"></div>
+
+  <section class="panel">
+    <h2>添加证件</h2>
+    <div class="grid">
+      <div><label>证件类型</label><select id="fType"></select></div>
+      <div><label>显示名称（可留空）</label><input type="text" id="fName" placeholder="如：本人身份证"></div>
+      <div><label>持有人（可留空）</label><input type="text" id="fHolder" placeholder="如：本人"></div>
+      <div><label>到期日</label><input type="date" id="fExpiry"></div>
+      <div><button class="primary" id="addBtn">添加 / 更新</button> <button id="cancelEdit" style="display:none">取消修改</button></div>
+    </div>
+    <div class="infer">
+      <details>
+        <summary>用发证日期推算身份证到期日（办证时年龄段）</summary>
+        <div class="grid">
+          <div><label>发证日期</label><input type="date" id="iIssue"></div>
+          <div><label>办证时年龄段</label><select id="iAge"></select></div>
+          <div><button id="inferBtn">推算并填入到期日</button></div>
+        </div>
+        <div class="hint" id="inferHint">规则：未满16岁 5 年；16–25 岁 10 年；26–45 岁 20 年；46 岁以上长期。按<b>办证时</b>年龄算，不随现在年龄改档。你的情况：办证时 16–25 岁 → 10 年。</div>
+      </details>
+    </div>
+    <div class="tools">
+      <button id="exportBtn">导出备份（JSON）</button>
+      <button id="importBtn">导入备份</button>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+      <button id="printBtn">打印 / 存为 PDF</button>
+      <button class="danger" id="clearBtn">清空全部数据</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>到期推算与提醒清单</h2>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead><tr>
+          <th>证件</th><th>到期日</th><th>剩余</th><th>当前状态</th><th>现在该做什么</th>
+          <th>90 天提醒</th><th>60 天提醒</th><th>30 天提醒</th><th>操作</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" style="display:none">
+      还没有证件。查到到期日后逐条添加，或
+      <button id="demoBtn">载入示例（可删除）</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>到期推算规则</h2>
+    <table class="rule-table">
+      <thead><tr><th>证件</th><th>推算方式</th></tr></thead>
+      <tbody>
+        <tr><td>身份证</td><td>按<b>办证时年龄</b>分档：未满 16 岁 5 年；16–25 岁 10 年；26–45 岁 20 年；46 岁以上长期。你办证时 16–25 岁 → 10 年，到期日 = 发证日期 + 10 年；现在 26 岁不触发改档，以证件标注为准。</td></tr>
+        <tr><td>机动车驾驶证</td><td>你提供的口径：6 年 → 10 年 → 长期；到期前 90 天换证，需体检表。具体有效期与日期以驾驶证标注为准。</td></tr>
+        <tr><td>普通护照 / 港澳通行证</td><td>有效期以证件标注为准，不按年龄推算；港澳签注另有有效期，需单独关注。</td></tr>
+        <tr><td>机动车检验合格标志</td><td>按期申领年检，日期以检验合格标志 / 行驶证标注为准。</td></tr>
+      </tbody>
+    </table>
+    <div class="note">推算只用于准备，实际到期日一律以证件标注为准；查不到就写“以签发机关标注为准”，不自行编造年数。</div>
+  </section>
+
+  <section class="panel">
+    <h2>换证材料与流程清单</h2>
+    <div class="three">
+      <div class="step"><b>本地换领（身份证）</b><p>户籍地公安机关，带户口簿，填《居民身份证申领登记表》，人像采集、校验身份。</p></div>
+      <div class="step"><b>异地换领（身份证）</b><p>全国通办，居住地公安异地受理点，交验户口簿或居住证，填《居民身份证异地受理登记表》。</p></div>
+      <div class="step"><b>领取与费用</b><p>凭办理回执，60 日后到办理地点领取；换发费用参考 20 元，以当地公安为准。</p></div>
+      <div class="step"><b>驾驶证</b><p>有效期满前 90 日内申请换证，提交身份证明、驾驶证、身体条件证明（体检表）；地点与费用以当地车管所为准。</p></div>
+      <div class="step"><b>护照 / 港澳通行证</b><p>换发、续签所需材料与受理地点以当地出入境管理部门为准。</p></div>
+      <div class="step"><b>年检标志</b><p>检验周期、所需材料与办理地点以当地车管所 / 检验机构为准。</p></div>
+    </div>
+    <div class="note"><b>过期后果：</b>过期后无法正常购买机票、火车票，影响酒店入住与金融业务，线上实名功能可能被冻结。流程与费用一律以当地受理机关为准。</div>
+  </section>
+
+  <section class="panel">
+    <h2>三级提醒与保管清单</h2>
+    <div class="three">
+      <div class="step"><b>90 天提醒</b><p>开始准备材料，确认本地办还是异地办。</p></div>
+      <div class="step"><b>60 天提醒</b><p>去办理，别拖到最后一周。</p></div>
+      <div class="step"><b>30 天提醒</b><p>还没办就加急；过期立即丧失法定证明效力。</p></div>
+    </div>
+    <ul class="clean">
+      <li>证件复印件密封防水袋保存。</li>
+      <li>电子版只存自己设备。</li>
+      <li>遗失先挂失再补办。</li>
+      <li>新证到手核对姓名与有效期再收好。</li>
+    </ul>
+  </section>
+
+  <footer>数据存于本机浏览器 localStorage · 清除浏览器数据会一并清除，请定期导出备份</footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-h"><h3 id="mTitle">证件详情</h3><button id="mClose">关闭</button></div>
+    <div class="modal-b" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY='certReminder.v1';
+  var TYPES=['身份证','机动车驾驶证','普通护照','港澳通行证','机动车检验合格标志','其他'];
+  var AGE=[{t:'未满16岁（5年）',y:5},{t:'16–25岁（10年）',y:10},{t:'26–45岁（20年）',y:20},{t:'46岁以上（长期）',y:null}];
+  var INFO={
+    '身份证':{
+      rule:'有效期按<b>办证时年龄</b>分档：未满16岁 5 年；16–25岁 10 年；26–45岁 20 年；46岁以上长期。你办证时 16–25 岁 → 10 年，到期日 = 发证日期 + 10 年；现在 26 岁不改变档位，实际以证件标注为准。',
+      proc:'本地：户籍地公安机关，带户口簿，填《居民身份证申领登记表》，人像采集、校验身份。<br>异地：全国通办，居住地公安异地受理点，交验户口簿或居住证，填《居民身份证异地受理登记表》。<br>领取：凭回执 60 日后到办理地点领取；换发费用参考 20 元，以当地公安为准。'
+    },
+    '机动车驾驶证':{
+      rule:'你提供的口径：6 年 → 10 年 → 长期；到期前 90 天换证，需体检表。实际有效期与到期日以驾驶证标注为准。',
+      proc:'有效期满前 90 日内申请换证，提交身份证明、驾驶证、身体条件证明（体检表）。材料、地点与费用以当地车管所为准。'
+    },
+    '普通护照':{
+      rule:'有效期以护照标注为准，不按年龄推算。',
+      proc:'换发所需材料与受理地点以当地出入境管理部门为准。'
+    },
+    '港澳通行证':{
+      rule:'有效期以证件标注为准；往来港澳签注另有有效期，需单独关注。',
+      proc:'换发 / 续签材料与受理地点以当地出入境管理部门为准。'
+    },
+    '机动车检验合格标志':{
+      rule:'按期申领年检，日期以检验合格标志 / 行驶证标注为准。',
+      proc:'检验周期、材料与办理地点以当地车管所 / 检验机构为准。'
+    },
+    '其他':{
+      rule:'有效期以证件标注为准，查不到写“以签发机关标注为准”。',
+      proc:'材料与流程以签发机关或受理部门规定为准。'
+    }
+  };
+  var $=function(id){return document.getElementById(id)};
+  var data=[],editingId=null;
+
+  function load(){
+    try{var raw=localStorage.getItem(KEY);data=raw?JSON.parse(raw):[];if(!Array.isArray(data))data=[]}
+    catch(e){data=[]}
+  }
+  function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+  function parseD(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+  function fmtD(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function shift(s,n){var d=parseD(s);d.setDate(d.getDate()+n);return fmtD(d)}
+  function today0(){var d=new Date();d.setHours(0,0,0,0);return d}
+  function daysTo(s){return Math.round((parseD(s)-today0())/86400000)}
+  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function isLong(x){return x&&String(x.expiry).indexOf('长期')>=0}
+  function badge(x){
+    if(isLong(x))return '<span class="badge b-long">长期有效</span>';
+    var d=daysTo(x.expiry);
+    if(d<0)return '<span class="badge b-expired">已过期 '+(-d)+' 天</span>';
+    if(d===0)return '<span class="badge b-expired">今天到期</span>';
+    if(d<=30)return '<span class="badge b-30">30 天内</span>';
+    if(d<=60)return '<span class="badge b-60">60 天内</span>';
+    if(d<=90)return '<span class="badge b-90">90 天内</span>';
+    return '<span class="badge b-safe">正常</span>';
+  }
+  function stage(x){
+    if(isLong(x))return '长期有效，无需换证';
+    var d=daysTo(x.expiry);
+    if(d<0)return '已过期，立即办理，过期已丧失法定证明效力';
+    if(d===0)return '今天到期，立即办理';
+    if(d<=30)return '30 天提醒：还没办就加急';
+    if(d<=60)return '60 天提醒：现在去办理，别拖到最后一周';
+    if(d<=90)return '90 天提醒：准备材料，确认本地办还是异地办';
+    return '未进入提醒期';
+  }
+  function sorted(){
+    return data.slice().sort(function(a,b){
+      if(isLong(a)&&isLong(b))return 0;
+      if(isLong(a))return 1;
+      if(isLong(b))return -1;
+      return a.expiry<b.expiry?-1:a.expiry>b.expiry?1:0;
+    });
+  }
+  function render(){
+    var s=sorted(),expired=0,d30=0,d60=0,d90=0;
+    s.forEach(function(x){
+      if(isLong(x))return;
+      var d=daysTo(x.expiry);
+      if(d<0)expired++;else if(d<=30)d30++;else if(d<=60)d60++;else if(d<=90)d90++;
+    });
+    $('cards').innerHTML=[
+      ['共登记',s.length,''],['已过期',expired,'b-expired'],['30 天内',d30,'b-30'],['60 天内',d60,'b-60'],['90 天内',d90,'b-90']
+    ].map(function(c){return '<div class="stat"><div class="n">'+c[1]+'</div><div class="l">'+c[0]+'</div></div>'}).join('');
+
+    $('empty').style.display=s.length?'none':'block';
+    $('tbody').innerHTML=s.map(function(x){
+      var long=isLong(x);
+      return '<tr>'+
+        '<td><span class="name">'+esc(x.name||x.type)+'</span><br><span class="holder">'+esc(x.type)+(x.holder?' · '+esc(x.holder):'')+'</span></td>'+
+        '<td class="date">'+esc(x.expiry)+'</td>'+
+        '<td class="date">'+(long?'—':(daysTo(x.expiry)<0?'逾期 '+(-daysTo(x.expiry))+' 天':daysTo(x.expiry)+' 天'))+'</td>'+
+        '<td>'+badge(x)+'</td>'+
+        '<td class="stage">'+stage(x)+'</td>'+
+        '<td class="date">'+(long?'—':shift(x.expiry,-90))+'</td>'+
+        '<td class="date">'+(long?'—':shift(x.expiry,-60))+'</td>'+
+        '<td class="date">'+(long?'—':shift(x.expiry,-30))+'</td>'+
+        '<td class="ops"><button class="ghost" data-act="detail" data-id="'+x.id+'">详情</button>'+
+        '<button class="ghost" data-act="edit" data-id="'+x.id+'">编辑</button>'+
+        '<button class="ghost" data-act="del" data-id="'+x.id+'">删除</button></td>'+
+      '</tr>';
+    }).join('');
+  }
+  function find(id){for(var i=0;i<data.length;i++)if(data[i].id===id)return data[i];return null}
+  function showDetail(x){
+    var inf=INFO[x.type]||INFO['其他'];
+    var long=isLong(x);
+    $('mTitle').textContent=x.name||x.type;
+    $('mBody').innerHTML=
+      '<div class="kv"><span class="k">证件类型</span><span>'+esc(x.type)+'</span>'+
+      '<span class="k">持有人</span><span>'+esc(x.holder||'未填写')+'</span>'+
+      '<span class="k">到期日</span><span>'+esc(x.expiry)+'</span>'+
+      '<span class="k">当前状态</span><span>'+badge(x)+'　'+stage(x)+'</span>'+
+      (long?'':'<span class="k">三级提醒</span><span class="date">90天 '+shift(x.expiry,-90)+'　60天 '+shift(x.expiry,-60)+'　30天 '+shift(x.expiry,-30)+'</span>')+'</div>'+
+      '<div class="sec"><h4>1. 到期推算</h4><p>'+inf.rule+'</p></div>'+
+      '<div class="sec"><h4>2. 换证材料与流程</h4><p>'+inf.proc+'</p></div>'+
+      '<div class="sec"><h4>3. 三级提醒与保管</h4><ul class="clean"><li>90 天：开始准备材料，确认本地办还是异地办。</li><li>60 天：去办理，别拖到最后一周。</li><li>30 天：还没办就加急，过期立即丧失法定证明效力。</li><li>复印件密封防水袋保存；电子版只存自己设备；遗失先挂失再补办；新证到手核对姓名与有效期再收好。</li></ul></div>';
+    $('overlay').classList.add('on');
+  }
+  function init(){
+    $('todayText').textContent=fmtD(today0());
+    $('fType').innerHTML=TYPES.map(function(t){return '<option>'+t+'</option>'}).join('');
+    $('iAge').innerHTML=AGE.map(function(a,i){return '<option value="'+i+'"'+(i===1?' selected':'')+'>'+a.t+'</option>'}).join('');
+    load();render();
+
+    $('addBtn').onclick=function(){
+      var type=$('fType').value,expiry=$('fExpiry').value;
+      if(!expiry){alert('请先填到期日（或展开下方“用发证日期推算”自动填入）');return}
+      var name=$('fName').value.trim(),holder=$('fHolder').value.trim();
+      var old=editingId?find(editingId):null;
+      if(!old){
+        // 同名同类型同持有人视为更新
+        for(var i=0;i<data.length;i++)if(data[i].type===type&&(data[i].name||'')===name&&(data[i].holder||'')===holder){old=data[i];break}
+      }
+      if(old){old.type=type;old.name=name;old.holder=holder;old.expiry=expiry}
+      else{data.push({id:uid(),type:type,name:name,holder:holder,expiry:expiry})}
+      editingId=null;$('addBtn').textContent='添加 / 更新';$('cancelEdit').style.display='none';
+      save();render();
+      $('fName').value='';$('fHolder').value='';$('fExpiry').value='';
+    };
+    $('cancelEdit').onclick=function(){
+      editingId=null;$('addBtn').textContent='添加 / 更新';$('cancelEdit').style.display='none';
+      $('fName').value='';$('fHolder').value='';$('fExpiry').value='';
+    };
+    $('inferBtn').onclick=function(){
+      var issue=$('iIssue').value;
+      if(!issue){alert('请先填发证日期');return}
+      var a=AGE[+$('iAge').value],d=parseD(issue);
+      if(a.y===null){$('fExpiry').value='长期';$('fType').value='身份证';$('inferHint').innerHTML='推算结果：<b>长期有效</b>（46 岁以上档），已填入。';return}
+      d.setFullYear(d.getFullYear()+a.y);
+      var out=fmtD(d);
+      $('fExpiry').value=out;$('fType').value='身份证';
+      $('inferHint').innerHTML='推算结果：发证日期 + '+a.y+' 年 = <b>'+out+'</b>，已填入。实际以证件标注为准。';
+    };
+    $('tbody').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-act]');if(!b)return;
+      var x=find(b.getAttribute('data-id')),act=b.getAttribute('data-act');
+      if(!x)return;
+      if(act==='detail'){showDetail(x)}
+      if(act==='edit'){
+        editingId=x.id;
+        $('fType').value=x.type;$('fName').value=x.name||'';$('fHolder').value=x.holder||'';$('fExpiry').value=x.expiry;
+        $('addBtn').textContent='保存修改';$('cancelEdit').style.display='';
+        $('fName').focus();window.scrollTo({top:0,behavior:'smooth'});
+      }
+      if(act==='del'){
+        if(confirm('确定删除“'+(x.name||x.type)+'”吗？')){data.splice(data.indexOf(x),1);save();render()}
+      }
+    });
+    $('mClose').onclick=function(){$('overlay').classList.remove('on')};
+    $('overlay').onclick=function(e){if(e.target===$('overlay'))$('overlay').classList.remove('on')};
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')$('overlay').classList.remove('on')});
+    $('exportBtn').onclick=function(){
+      var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+      a.download='证照到期备份_'+fmtD(today0())+'.json';a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    };
+    $('importBtn').onclick=function(){$('importFile').click()};
+    $('importFile').onchange=function(e){
+      var f=e.target.files[0];if(!f)return;
+      var r=new FileReader();
+      r.onload=function(){
+        try{
+          var arr=JSON.parse(r.result);
+          if(!Array.isArray(arr))throw new Error('格式不对');
+          arr.forEach(function(x){if(!x||!x.expiry||!x.type)throw new Error('数据缺字段')});
+          if(!confirm('导入 '+arr.length+' 条记录，将替换当前数据，继续吗？'))return;
+          data=arr.map(function(x){return {id:x.id||uid(),type:x.type,name:x.name||'',holder:x.holder||'',expiry:x.expiry}});
+          save();render();alert('导入成功');
+        }catch(err){alert('导入失败：'+err.message)}
+      };
+      r.readAsText(f);e.target.value='';
+    };
+    $('printBtn').onclick=function(){window.print()};
+    $('clearBtn').onclick=function(){if(confirm('确定清空全部证件数据吗？建议先导出备份。')){data=[];save();render()}};
+    $('demoBtn').onclick=function(){
+      if(!confirm('载入 5 条示例数据用于试用？可随时删除。'))return;
+      var t=today0();
+      function d(n){var x=new Date(t);x.setDate(x.getDate()+n);return fmtD(x)}
+      data=[{id:uid(),type:'身份证',name:'本人身份证（示例）',holder:'本人',expiry:d(45)},
+            {id:uid(),type:'机动车驾驶证',name:'驾驶证（示例）',holder:'本人',expiry:d(75)},
+            {id:uid(),type:'普通护照',name:'护照（示例）',holder:'本人',expiry:d(200)},
+            {id:uid(),type:'港澳通行证',name:'港澳通行证（示例）',holder:'本人',expiry:d(-12)},
+            {id:uid(),type:'机动车检验合格标志',name:'年检（示例）',holder:'本人',expiry:d(20)}];
+      save();render();
+    };
+  }
+  init();
+})();
+</script>
+</body>
+</html>
