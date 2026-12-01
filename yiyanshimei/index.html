@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>一眼识美 · 审美眼力训练</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{
+  --bg:#f6f3ee; --paper:#fffdf9; --ink:#241f1b; --sub:#7a7169; --line:#e7dfd4;
+  --accent:#b5452f; --accent-soft:#f7e7e1; --gold:#a8792c; --gold-soft:#f6efdc;
+  --good:#3f7d63; --good-soft:#e7f2ec; --shadow:0 8px 28px rgba(52,40,28,.09);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{padding:0 0 calc(28px + env(safe-area-inset-bottom));min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 12px}
+.brand{display:flex;align-items:baseline;gap:9px}
+.brand h1{font-size:22px;margin:0;letter-spacing:2px;font-weight:700}
+.brand span{font-size:11px;color:var(--sub);letter-spacing:1px}
+.icon-btn{border:1px solid var(--line);background:var(--paper);border-radius:20px;
+  padding:7px 12px;font-size:12px;color:var(--sub);cursor:pointer}
+.tabs{display:flex;gap:8px;margin:2px 0 14px}
+.tab{flex:1;text-align:center;padding:9px 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--paper);font-size:13px;color:var(--sub);cursor:pointer;transition:.15s}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub);margin-bottom:10px}
+.meta b{color:var(--accent);font-size:14px}
+.prompt{background:var(--gold-soft);color:#6b531f;border-radius:10px;padding:9px 12px;font-size:13px;
+  line-height:1.5;margin-bottom:11px}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.arena{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{position:relative;background:var(--paper);border:2px solid transparent;border-radius:16px;
+  overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:.18s}
+.card:active{transform:scale(.985)}
+.card img{display:block;width:100%;height:min(43vh,340px);object-fit:contain;background:#e9e4dc}
+.card .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 9px 9px;
+  background:linear-gradient(transparent,rgba(20,16,12,.74));color:#fff;font-size:12px;line-height:1.4}
+.card .cap em{font-style:normal;opacity:.72;display:block;font-size:10px}
+.card.pick{border-color:var(--accent)}
+.card.right{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft),var(--shadow)}
+.card.wrong{border-color:#b9b2aa;opacity:.72}
+.stamp{position:absolute;top:9px;left:9px;background:var(--gold);color:#fff;font-size:11px;
+  padding:4px 8px;border-radius:8px;display:none}
+.card.right .stamp{display:block}
+.vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;
+  width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:-1px;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none}
+.result{margin-top:14px;background:var(--paper);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.result.hide{display:none}
+.rtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px}
+.badge.ok{background:var(--good-soft);color:var(--good)}
+.badge.no{background:var(--accent-soft);color:var(--accent)}
+.principle{font-size:11px;color:var(--gold);background:var(--gold-soft);padding:4px 8px;border-radius:6px}
+.why{font-size:14px;line-height:1.8;color:#403a34;margin:0 0 12px}
+.formula{border-left:3px solid var(--accent);background:var(--accent-soft);padding:9px 12px;
+  border-radius:0 8px 8px 0;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:13px}
+.note{border-top:1px dashed var(--line);padding-top:12px}
+.note h4{margin:0 0 7px;font-size:12px;color:var(--sub);letter-spacing:1px;font-weight:600}
+.note p{margin:0;font-size:13px;line-height:1.85;color:#4a443e}
+.next{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:var(--accent);
+  color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.next:active{background:#933923}
+.foot{display:flex;gap:8px;margin-top:12px}
+.foot button{flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper);
+  color:var(--sub);font-size:12px;cursor:pointer}
+.screen{display:none}
+.screen.on{display:block}
+.notes-head{display:flex;justify-content:space-between;align-items:center;margin:6px 0 14px}
+.notes-head h2{font-size:18px;margin:0}
+.note-item{background:var(--paper);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.note-item .top{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-bottom:7px}
+.note-item h3{font-size:14px;margin:0 0 6px}
+.note-item p{font-size:12px;line-height:1.8;color:#4a443e;margin:0;display:-webkit-box;-webkit-line-clamp:4;
+  -webkit-box-orient:vertical;overflow:hidden}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:60px 0;line-height:2}
+.zoom{position:fixed;inset:0;background:rgba(15,12,10,.94);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.zoom.on{display:flex}
+.zoom img{max-width:100%;max-height:84vh;object-fit:contain;border-radius:8px}
+.zoom span{position:absolute;top:24px;right:20px;color:#fff;font-size:14px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(30,25,20,.92);
+  color:#fff;padding:9px 16px;border-radius:20px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="game" class="screen on">
+    <header>
+      <div class="brand"><h1>一眼识美</h1><span>看好作品的理由</span></div>
+      <button class="icon-btn" id="notesBtn">鉴赏笔记</button>
+    </header>
+    <div class="tabs" id="tabs">
+      <div class="tab on" data-cat="all">随机</div>
+      <div class="tab" data-cat="painting">绘画</div>
+      <div class="tab" data-cat="photo">摄影</div>
+    </div>
+    <div class="meta"><span>第 <b id="num">1</b> 题 · 已答 <b id="done">0</b> 题</span><span id="scoreBox">答对 0</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="arena" id="arena">
+      <div class="card" data-side="a"><img alt=""><div class="stamp">更胜一筹</div><div class="cap"><em>A</em><span></span></div></div>
+      <div class="vs">VS</div>
+      <div class="card" data-side="b"><img alt=""><div class="stamp">更胜一筹</div><div class="cap"><em>B</em><span></span></div></div>
+    </div>
+    <div class="result hide" id="result">
+      <div class="rtop"><span class="badge" id="badge"></span><span class="principle" id="principle"></span></div>
+      <p class="why" id="why"></p>
+      <div class="formula" id="formula"></div>
+      <div class="note"><h4>鉴赏笔记 · 我写给你看</h4><p id="noteText"></p></div>
+      <button class="next" id="nextBtn">下一题 →</button>
+    </div>
+    <div class="foot">
+      <button id="shuffleBtn">换一批图</button>
+      <button id="hintBtn">先看提示</button>
+      <button id="netBtn">联网补图</button>
+    </div>
+  </div>
+
+  <div id="notes" class="screen">
+    <header>
+      <div class="brand"><h1>鉴赏笔记</h1></div>
+      <button class="icon-btn" id="backBtn">返回游戏</button>
+    </header>
+    <div class="notes-head"><h2>读过的「好在哪」</h2><span class="icon-btn" id="clearBtn">清空</span></div>
+    <div id="noteList"></div>
+  </div>
+</div>
+<div class="zoom" id="zoom"><img alt="" id="zoomImg"><span>点任意处关闭</span></div>
+<div class="toast" id="toast"></div>
+<script src="questions.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const state = { cat:'all', queue:[], idx:0, current:null, answered:false, done:0, right:0 };
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('yme_notes')||'{}'); } catch(e){}
+  let stat = { done:0, right:0 };
+  try { stat = JSON.parse(localStorage.getItem('yme_stat')||'{"done":0,"right":0}'); } catch(e){}
+  state.done = stat.done; state.right = stat.right;
+
+  function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on');
+    clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1500); }
+
+  function pool(){
+    let p = (window.QUESTIONS||[]).filter(q=>state.cat==='all'||q.cat===state.cat);
+    return p;
+  }
+  function reshuffle(keepCurrent){
+    const p = pool().slice();
+    for(let i=p.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [p[i],p[j]]=[p[j],p[i]]; }
+    state.queue = p; state.idx = 0;
+    if(keepCurrent && p.length) { /* 保留当前题，下一题从新队列继续 */ }
+  }
+  function render(){
+    if(!state.queue.length){ toast('题库加载失败'); return; }
+    const q = state.queue[state.idx % state.queue.length];
+    state.current = q; state.answered = false;
+    $('#num').textContent = (state.idx % state.queue.length)+1;
+    $('#done').textContent = state.done;
+    $('#scoreBox').textContent = '答对 '+state.right;
+    $('#bar').style.width = Math.min(100,((state.idx % state.queue.length)+1)/state.queue.length*100)+'%';
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(c=>{
+      c.classList.remove('pick','right','wrong');
+      const side=c.dataset.side, item=q[side];
+      c.querySelector('img').src=item.img;
+      c.querySelector('img').alt=item.label||'';
+      c.querySelector('.cap span').textContent=item.label||'';
+    });
+    $('#prompt').textContent = q.title;
+    $('#result').classList.add('hide');
+  }
+  function choose(side){
+    if(state.answered) return;
+    const q=state.current; state.answered=true;
+    const win = q.answer, tie = win==='tie';
+    document.querySelectorAll('.card').forEach(c=>{
+      if(win!=='tie' && c.dataset.side===win) c.classList.add('right');
+      else if(!tie && c.dataset.side===side) c.classList.add('wrong');
+      if(c.dataset.side===side) c.classList.add('pick');
+    });
+    const ok = tie || side===win;
+    state.done++; if(!tie && side===win) state.right++;
+    localStorage.setItem('yme_stat',JSON.stringify({done:state.done,right:state.right}));
+    $('#badge').className='badge '+(ok?'ok':'no');
+    $('#badge').textContent = tie ? '主观题·没有标准答案' : (ok?'眼光很准！':'差一点，看这里');
+    $('#principle').textContent = q.principle;
+    $('#why').textContent = q.why;
+    $('#formula').textContent = '口诀：'+q.formula;
+    $('#noteText').textContent = q.note;
+    saved[q.id]={title:q.title,principle:q.principle,formula:q.formula,note:q.note,
+      a:q.a.img,b:q.b.img,at:Date.now()};
+    localStorage.setItem('yme_notes',JSON.stringify(saved));
+    $('#result').classList.remove('hide');
+    $('#done').textContent=state.done; $('#scoreBox').textContent='答对 '+state.right;
+    $('#result').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function next(){ state.idx++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+  function renderNotes(){
+    const list=$('#noteList'), keys=Object.keys(saved);
+    if(!keys.length){ list.innerHTML='<div class="empty">还没有笔记<br>先去玩几题吧</div>'; return; }
+    list.innerHTML='';
+    keys.sort((a,b)=>(saved[b].at||0)-(saved[a].at||0)).forEach(k=>{
+      const n=saved[k], d=document.createElement('div'); d.className='note-item';
+      d.innerHTML='<div class="top"><span>'+n.principle+'</span><span>口诀 · '+n.formula+'</span></div>'+
+        '<h3>'+n.title+'</h3><p>'+n.note+'</p>';
+      d.onclick=()=>{ $('#zoomImg').src=n.a; $('#zoom').classList.add('on'); };
+      list.appendChild(d);
+    });
+  }
+
+  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>choose(c.dataset.side));
+  $('#nextBtn').onclick=next;
+  $('#tabs').onclick=e=>{ const t=e.target.closest('.tab'); if(!t)return;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+    state.cat=t.dataset.cat; reshuffle(); render(); };
+  $('#shuffleBtn').onclick=()=>{ reshuffle(); render(); toast('已换一批'); };
+  $('#hintBtn').onclick=()=>{ const q=state.current; toast(q.principle+'：'+q.formula); };
+  $('#notesBtn').onclick=()=>{ renderNotes(); $('#game').classList.remove('on'); $('#notes').classList.add('on'); };
+  $('#backBtn').onclick=()=>{ $('#notes').classList.remove('on'); $('#game').classList.add('on'); };
+  $('#clearBtn').onclick=()=>{ if(!confirm('清空全部鉴赏笔记？'))return;
+    saved={}; localStorage.removeItem('yme_notes'); renderNotes(); toast('已清空'); };
+  $('#zoom').onclick=()=>$('#zoom').classList.remove('on');
+  $('#netBtn').onclick=async()=>{
+    toast('正在联网找新图…');
+    try{
+      const term = state.cat==='photo' ? 'photograph' : 'oil painting';
+      const url='https://collectionapi.metmuseum.org/public/collection/v1.1/search?q='+
+        encodeURIComponent(term)+'&hasImages=true&limit=30';
+      const s=await fetch(url).then(r=>r.json());
+      const ids=(s.objectIDs||[]).slice(0,14);
+      const ds=await Promise.all(ids.map(id=>fetch(
+        'https://collectionapi.metmuseum.org/public/collection/v1/objects/'+id).then(r=>r.json())));
+      const ok=ds.filter(d=>d&&d.isPublicDomain&&d.primaryImageSmall&&d.title);
+      if(ok.length<2) throw new Error('图不够');
+      const pick=[]; while(pick.length<2){ const d=ok[Math.floor(Math.random()*ok.length)];
+        if(!pick.find(x=>x.objectID===d.objectID)) pick.push(d); }
+      const lab=d=>((d.artistDisplayName||'佚名')+'｜'+(d.title||'').slice(0,22));
+      const q={id:'net'+Date.now(),cat:state.cat==='photo'?'photo':'painting',
+        principle:'主观观察',title:'联网新题：哪张更抓你的眼睛？（没有标准答案）',
+        a:{img:pick[0].primaryImageSmall,label:lab(pick[0])},
+        b:{img:pick[1].primaryImageSmall,label:lab(pick[1])},answer:'tie',
+        why:'这张没有专家答案，练的是你自己。先看主体：谁先抓住你的眼睛？再看光：亮部把目光引到哪？最后看留白：哪里让眼睛喘气。你说出理由，比选对更重要。',
+        formula:'先找主角，再找光，最后找空。',
+        note:'这是刚从开放馆藏里抓来的新图，没有预设答案。把它当练习：用三句话讲出你为什么选它，讲得出来，眼光就开始长出来了。'};
+      state.queue.unshift(q); state.idx=0; render(); toast('已补入一张新题');
+    }catch(e){ toast('联网补图失败，先用本地题库'); }
+  };
+
+  reshuffle(); render();
+})();
+</script>
+</body>
+</html>
