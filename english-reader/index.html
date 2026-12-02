@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>词伴 · 英语阅读翻译工具</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--ink2:#667085;--ink3:#98a2b3;--line:#e5e8ee;--blue:#2f6bdf;--blue-s:#eef4ff;--green:#16855b;--green-s:#eaf7f0;--amber:#b7791f;--amber-s:#fff6e5;--red:#c0392b;--radius:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.65}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:18px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.brand small{font-size:11px;color:var(--ink3);font-weight:400;margin-left:8px;letter-spacing:0}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 13px;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{opacity:.9;color:#fff}
+.btn.sm{padding:5px 10px;font-size:12px}
+.tabs{display:flex;gap:6px;max-width:1100px;margin:14px auto 0;padding:0 18px}
+.tab{border:none;background:transparent;color:var(--ink2);padding:8px 18px;border-radius:10px 10px 0 0;font-size:14px}
+.tab.active{background:var(--card);color:var(--blue);font-weight:600;box-shadow:0 -1px 0 var(--line) inset,0 -1px 0 var(--line)}
+main{max-width:1100px;margin:0 auto;padding:0 18px 60px}
+.page{display:none;background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 14px 14px;min-height:400px;padding:22px}
+.page.active{display:block}
+.empty{text-align:center;padding:70px 20px;color:var(--ink2)}
+.empty h2{color:var(--ink);font-size:22px;margin:0 0 8px}
+.empty .drop{margin:28px auto 12px;max-width:520px;border:1.5px dashed #cbd5e1;border-radius:14px;padding:28px;background:#fbfcfe}
+.empty .drop b{color:var(--blue)}
+.empty .hint{font-size:13px;color:var(--ink3);margin-top:12px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.toolbar .title{font-size:20px;font-weight:700;margin-right:auto;min-width:180px}
+.toolbar .meta{font-size:12px;color:var(--ink3)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:none;background:var(--card);color:var(--ink2);padding:6px 11px;font-size:12px}
+.seg button.on{background:var(--blue);color:#fff}
+select,input[type=text],input[type=password],input[type=number],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--blue)}
+.chapter-nav{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.chapter-nav select{max-width:420px}
+.chapter-nav .stat{margin-left:auto;font-size:12px;color:var(--ink2)}
+.para{margin:0 0 22px;position:relative}
+.para .en{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+.para .cn{margin-top:8px;padding:10px 14px;background:#f8fafc;border-left:3px solid var(--blue);border-radius:0 8px 8px 0;color:#334155;font-size:15px;line-height:1.75;white-space:pre-wrap}
+.para.mode-en .cn{display:none}
+.para.mode-reveal .cn{display:none}
+.para.mode-reveal.open .cn{display:block}
+.reveal-btn{display:none;margin-top:6px;border:none;background:var(--blue-s);color:var(--blue);border-radius:7px;padding:4px 10px;font-size:12px}
+.para.mode-reveal .reveal-btn{display:inline-block}
+.para .busy{color:var(--ink3);font-size:12px;font-style:italic}
+.w{cursor:pointer;border-radius:3px;padding:0 1px}
+.w:hover{background:#fff2b8;box-shadow:0 0 0 2px #fff2b8}
+.w.picked{background:#ffe08a;box-shadow:0 0 0 2px #ffe08a}
+.w.learned{border-bottom:1px dotted var(--green)}
+.wordcard{position:fixed;z-index:80;width:330px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(15,23,42,.16);padding:14px 16px;display:none}
+.wordcard.show{display:block}
+.wc-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.wc-word{font-family:Georgia,serif;font-size:21px;font-weight:700;word-break:break-word}
+.wc-tag{font-size:11px;background:var(--blue-s);color:var(--blue);padding:2px 7px;border-radius:6px}
+.wc-close{margin-left:auto;border:none;background:transparent;color:var(--ink3);font-size:18px;line-height:1}
+.wc-mean{font-size:15px;color:var(--ink);margin:4px 0 10px}
+.wc-sec{font-size:12px;color:var(--ink3);margin:10px 0 3px}
+.wc-ctx{font-size:13px;color:#475569;background:#f8fafc;border-radius:8px;padding:8px 10px;max-height:110px;overflow:auto;white-space:pre-wrap}
+.wc-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-box{background:var(--card);border-radius:14px;width:min(620px,100%);max-height:82vh;overflow:auto;padding:22px}
+.modal-box h3{margin:0 0 12px;font-size:17px}
+.clause{padding:10px 12px;border-radius:9px;background:#f8fafc;margin-bottom:8px;border-left:3px solid var(--line)}
+.clause b{font-size:12px;color:var(--blue);display:block;margin-bottom:3px}
+.clause .e{font-family:Georgia,serif;font-size:15px}
+.clause .c{font-size:14px;color:#475569;margin-top:4px}
+.vocab-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.vocab-head h2{margin:0 auto 0 0;font-size:19px}
+.vitem{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.vitem .vw{font-family:Georgia,serif;font-size:17px;font-weight:700;min-width:130px}
+.vitem .vm{color:var(--ink);flex:1}
+.vitem .ve{font-size:12px;color:var(--ink3);margin-top:3px;font-style:italic}
+.vitem .vd{font-size:11px;color:var(--ink3);white-space:nowrap}
+.review{background:var(--blue-s);border:1px solid #cfe0ff;border-radius:14px;padding:20px;margin-bottom:18px}
+.review .q{font-family:Georgia,serif;font-size:26px;font-weight:700;margin-bottom:8px}
+.review .ctx{font-family:Georgia,serif;font-size:15px;color:#475569;margin-bottom:14px}
+.review .ans{font-size:16px;margin-bottom:14px;color:var(--green)}
+.review-btns{display:flex;gap:8px;flex-wrap:wrap}
+.setrow{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.setrow .lb{width:190px;flex-shrink:0}
+.setrow .lb b{display:block;font-size:14px}
+.setrow .lb span{font-size:12px;color:var(--ink3)}
+.setrow .ctl{flex:1;min-width:240px}
+.setrow input[type=text],.setrow input[type=password],.setrow select{width:100%}
+.setrow textarea{width:100%;min-height:90px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}
+.note{background:var(--amber-s);border:1px solid #f5dfae;color:#7a5312;border-radius:9px;padding:10px 12px;font-size:13px;margin:12px 0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;z-index:100;opacity:0;pointer-events:none;transition:.25s;max-width:80vw;text-align:center}
+#toast.show{opacity:1}
+@media(max-width:700px){.top{padding:9px 12px}.brand small{display:none}main{padding:0 10px 40px}.page{padding:16px 13px}.para .en{font-size:17px}.toolbar .title{width:100%}.vitem{flex-wrap:wrap}.vw{min-width:0}}
+@media print{.top,.tabs,.toolbar,.chapter-nav,.wordcard,.modal,#toast,.reveal-btn,.vocab-head{display:none!important}main{padding:0}.page{border:none;padding:0}.para{page-break-inside:avoid}.para.mode-en .cn,.para.mode-reveal .cn{display:block!important}.para .en{font-size:12pt}.para .cn{font-size:11pt;background:none;border:none;padding:4px 0 0 12px}.w:hover{background:none;box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">词伴 <small>英语阅读 · 点词即译</small></div>
+  <div class="top-actions">
+    <button class="btn primary" id="btnOpen">导入文本</button>
+    <button class="btn" id="btnOcr">截图 OCR</button>
+    <button class="btn" id="btnBackup">备份/恢复</button>
+    <button class="btn" id="btnSettings">设置</button>
+  </div>
+  <input type="file" id="fileInput" accept=".epub,.docx,.txt,.md" hidden>
+  <input type="file" id="ocrInput" accept="image/*" hidden>
+  <input type="file" id="backupInput" accept=".json" hidden>
+</header>
+<div class="tabs">
+  <button class="tab active" data-page="read">阅读</button>
+  <button class="tab" data-page="vocab">生词本</button>
+  <button class="tab" data-page="settings">设置</button>
+</div>
+<main>
+  <section class="page active" id="page-read">
+    <div id="empty" class="empty">
+      <h2>把英文材料放进来，开始读</h2>
+      <p>支持 EPUB / Word / TXT / Markdown，也可以直接粘贴文本</p>
+      <div class="drop">
+        <b>点击右上角「导入文本」</b><br>或直接把文件拖到这里
+        <div class="hint">文本只存在你本机。译文中途会调用翻译接口，可在设置里改成你自己的 API。</div>
+      </div>
+      <button class="btn" id="btnPaste">粘贴一段英文试试</button>
+    </div>
+    <div id="reader" style="display:none">
+      <div class="toolbar">
+        <div class="title" id="bookTitle">未命名</div>
+        <span class="meta" id="bookMeta"></span>
+        <div class="seg" id="modeSeg">
+          <button data-mode="en">纯英文</button>
+          <button data-mode="both" class="on">双语对照</button>
+          <button data-mode="reveal">中文折叠</button>
+        </div>
+        <button class="btn sm" id="btnPasteTop">粘贴文本</button>
+        <button class="btn sm" id="btnPrint">导出双语 PDF</button>
+        <button class="btn sm" id="btnCloseBook">关闭</button>
+      </div>
+      <div class="chapter-nav">
+        <button class="btn sm" id="prevCh">← 上一章</button>
+        <select id="chapterSelect"></select>
+        <button class="btn sm" id="nextCh">下一章 →</button>
+        <span class="stat" id="chStat"></span>
+      </div>
+      <div id="content"></div>
+    </div>
+  </section>
+  <section class="page" id="page-vocab">
+    <div class="vocab-head">
+      <h2>生词本</h2>
+      <button class="btn sm" id="btnReview">开始复习</button>
+      <button class="btn sm" id="btnAnki">导出 Anki</button>
+      <button class="btn sm" id="btnMd">导出 Markdown</button>
+      <button class="btn sm" id="btnClearVocab">清空</button>
+    </div>
+    <div id="reviewBox" style="display:none"></div>
+    <div id="vocabList"></div>
+  </section>
+  <section class="page" id="page-settings">
+    <div class="setrow"><div class="lb"><b>翻译引擎</b><span>免费接口无需配置；自定义接口质量更可控</span></div><div class="ctl">
+      <select id="setEngine">
+        <option value="mymemory">MyMemory 免费接口（无需密钥）</option>
+        <option value="custom">自定义 AI 接口（OpenAI 兼容）</option>
+        <option value="native">浏览器内置翻译（若支持）</option>
+      </select>
+    </div></div>
+    <div class="setrow"><div class="lb"><b>接口地址</b><span>例如 https://open.bigmodel.cn/api/paas/v4</span></div><div class="ctl"><input type="text" id="setEndpoint" placeholder="https://…/api/paas/v4"></div></div>
+    <div class="setrow"><div class="lb"><b>API Key</b><span>只保存在本机浏览器，不会外传</span></div><div class="ctl"><input type="password" id="setKey" placeholder="留空则使用免费接口"></div></div>
+    <div class="setrow"><div class="lb"><b>模型名</b><span>例如 glm-4-flash / deepseek-chat</span></div><div class="ctl"><input type="text" id="setModel" placeholder="glm-4-flash"></div></div>
+    <div class="setrow"><div class="lb"><b>翻译风格</b><span>点击「查词」时也会按此风格解释</span></div><div class="ctl"><select id="setStyle"><option value="smooth">通顺自然</option><option value="literal">逐句直译</option><option value="plain">小白解释</option></select></div></div>
+    <div class="setrow"><div class="lb"><b>朗读语速</b><span>0.5 – 1.5</span></div><div class="ctl"><input type="number" id="setRate" min="0.5" max="1.5" step="0.1" value="0.95"></div></div>
+    <div class="setrow"><div class="lb"><b>自定义术语表</b><span>每行一条：英文=中文，优先于通用翻译</span></div><div class="ctl"><textarea id="setTerms" placeholder="短线王=ShortTermKing&#10;ROI=投资回报率"></textarea></div></div>
+    <div class="setrow"><div class="lb"><b>默认阅读模式</b><span>下次打开文本时生效</span></div><div class="ctl"><select id="setMode"><option value="both">双语对照</option><option value="en">纯英文</option><option value="reveal">中文折叠</option></select></div></div>
+    <div class="note">免费翻译接口有每日字数额度，长篇阅读建议填入自己的 AI 接口（支持 OpenAI 兼容格式，如智谱 / DeepSeek）。译文中途失败会显示「重试」，已翻译的内容会缓存，不会重复消耗额度。</div>
+    <div class="note" id="storageNote"></div>
+    <button class="btn primary" id="btnSaveSettings">保存设置</button>
+  </section>
+</main>
+<div class="wordcard" id="wordcard">
+  <div class="wc-top"><span class="wc-word" id="wcWord"></span><span class="wc-tag" id="wcTag"></span><button class="wc-close" id="wcClose">×</button></div>
+  <div class="wc-mean" id="wcMean"></div>
+  <div class="wc-sec">句中的意思</div>
+  <div class="wc-ctx" id="wcCtx"></div>
+  <div class="wc-acts">
+    <button class="btn sm" id="wcSpeak">朗读</button>
+    <button class="btn sm" id="wcParse">拆解句子</button>
+    <button class="btn sm primary" id="wcSave">加入生词本</button>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="modal-box"><h3 id="modalTitle">长难句拆解</h3><div id="modalBody"></div><div style="text-align:right;margin-top:14px"><button class="btn" id="modalClose">关闭</button></div></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ---------- 预置文本：由助手写入，格式 {id,title,chapters:[{title,paras:[]}]} ---------- */
+const PRELOAD_BOOKS = [{"id":"public-domain-demo","title":"示例文本（公有领域）","dir":"en2zh","chapters":[{"title":"Pride and Prejudice · 节选","paras":["It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters."]}]}];
+/* ---------- 轻量词库：离线兜底 + 难度估算 ---------- */
+const DICT_RAW = `
+a=一个
+about=关于；大约
+above=在……上方
+accept=接受
+account=账户；叙述
+across=穿过
+act=行动
+actually=实际上
+after=在……之后
+again=再次
+against=反对；靠着
+age=年龄；时代
+ago=以前
+agree=同意
+ahead=在前面
+air=空气
+all=全部
+allow=允许
+almost=几乎
+alone=独自
+along=沿着
+already=已经
+also=也
+although=尽管
+always=总是
+among=在……之中
+amount=数量
+and=和
+another=另一个
+answer=回答
+any=任何
+anyone=任何人
+anything=任何事
+appear=出现
+around=周围
+arrive=到达
+as=作为；当……时
+ask=问
+at=在
+away=离开
+back=回来；背部
+bad=坏的
+be=是
+because=因为
+become=变成
+before=在……之前
+begin=开始
+behind=在……后面
+believe=相信
+below=在……下面
+between=在……之间
+big=大的
+bit=一点
+book=书；预订
+both=两者都
+break=打破；休息
+bring=带来
+but=但是
+by=通过；在……旁边
+call=叫；打电话
+can=能够
+care=关心
+carry=携带
+case=情况；箱子
+catch=抓住
+cause=原因；导致
+change=改变
+character=人物；性格
+charge=收费；充电
+check=检查
+choice=选择
+choose=选择
+church=教堂
+city=城市
+claim=声称
+class=班级；类别
+clear=清楚的；清理
+close=关闭；亲近的
+cold=冷的
+collect=收集
+college=大学
+color=颜色
+come=来
+common=普通的
+compare=比较
+complete=完成
+consider=考虑
+contact=联系
+continue=继续
+control=控制
+cost=花费
+could=能够（过去式）
+country=国家
+course=课程；过程
+cover=覆盖；报道
+create=创造
+cross=穿过
+crowd=人群
+cry=哭
+cut=切
+daily=每日
+dance=跳舞
+dare=敢
+date=日期；约会
+day=天
+dead=死的
+deal=处理；交易
+dear=亲爱的
+decide=决定
+deep=深的
+degree=程度；学位
+depend=依赖
+describe=描述
+design=设计
+desire=渴望
+destroy=摧毁
+develop=发展
+die=死
+different=不同的
+difficult=困难的
+dinner=晚餐
+direction=方向
+discover=发现
+discuss=讨论
+disease=疾病
+doctor=医生
+dog=狗
+door=门
+down=向下
+dream=梦想
+dress=穿衣；裙子
+drink=喝
+drive=开车
+during=在……期间
+each=每个
+early=早
+earth=地球；土地
+east=东
+easy=容易的
+eat=吃
+education=教育
+effect=影响；效果
+effort=努力
+enough=足够的
+enter=进入
+entire=整个的
+environment=环境
+especially=尤其
+even=甚至
+evening=晚上
+event=事件
+ever=曾经
+every=每个
+everyone=每个人
+everything=每件事
+exam=考试
+except=除了
+explain=解释
+express=表达
+face=脸；面对
+fact=事实
+fail=失败
+family=家庭
+far=远
+fast=快
+father=父亲
+fear=恐惧
+feel=感觉
+feeling=感觉
+few=很少
+find=找到
+fine=好的；罚款
+finish=完成
+fire=火；解雇
+first=第一
+floor=地板；楼层
+flower=花
+follow=跟随
+food=食物
+foot=脚
+for=为了；因为
+force=强迫；力量
+forget=忘记
+form=形式；形成
+friend=朋友
+from=从
+front=前面
+full=满的
+fun=乐趣
+function=功能
+get=得到
+girl=女孩
+give=给
+glad=高兴的
+goal=目标
+god=上帝
+good=好的
+great=伟大的；非常好的
+ground=地面
+group=群体
+grow=生长
+guess=猜测
+guy=家伙
+had=有（过去式）
+happen=发生
+happy=快乐的
+hard=难的；努力地
+has=有
+have=有
+head=头；前往
+hear=听见
+heart=心
+heat=热
+heavy=重的
+height=高度
+held=握住（过去式）
+help=帮助
+her=她；她的
+here=这里
+hero=英雄
+herself=她自己
+high=高的
+him=他
+himself=他自己
+his=他的
+history=历史
+hit=击中
+hold=握住；举行
+home=家
+hope=希望
+hour=小时
+house=房子
+how=如何
+however=然而
+huge=巨大的
+human=人类
+husband=丈夫
+idea=主意
+if=如果
+imagine=想象
+important=重要的
+impossible=不可能的
+improve=改善
+in=在……里面
+include=包括
+increase=增加
+indeed=确实
+information=信息
+inside=在里面
+instead=反而
+interest=兴趣；利益
+into=进入
+introduce=介绍
+invest=投资
+its=它的
+job=工作
+join=加入
+journal=日记；期刊
+journey=旅程
+joy=快乐
+judge=判断；法官
+keep=保持
+key=钥匙；关键
+kill=杀
+kind=善良的；种类
+king=国王
+know=知道
+knowledge=知识
+land=土地；着陆
+language=语言
+large=大的
+last=最后的；持续
+late=晚的
+later=后来
+laugh=笑
+law=法律
+lead=领导；导致
+learn=学习
+leave=离开；留下
+leg=腿
+legal=合法的
+length=长度
+less=更少
+lesson=课程；教训
+let=让
+letter=信；字母
+level=水平
+life=生活；生命
+light=光；轻的
+like=喜欢；像
+likely=可能的
+line=线；排队
+listen=听
+little=小的；一点
+live=生活；现场
+local=当地的
+long=长的
+look=看
+lose=失去
+loss=损失
+lot=许多
+love=爱
+low=低的
+machine=机器
+magazine=杂志
+main=主要的
+major=主要的；专业
+make=制作；使得
+man=男人
+manage=设法做到；管理
+many=许多
+market=市场
+marry=结婚
+material=材料
+matter=事情；要紧
+may=可能；五月
+maybe=也许
+meaning=意义
+measure=测量
+media=媒体
+meet=遇见
+meeting=会议
+member=成员
+memory=记忆
+mention=提到
+message=消息
+middle=中间
+might=可能
+million=百万
+mind=头脑；介意
+minute=分钟
+miss=错过；想念
+moment=时刻
+money=钱
+month=月
+mood=心情
+more=更多
+morning=早晨
+most=最
+mother=母亲
+move=移动；感动
+movie=电影
+much=许多
+music=音乐
+must=必须
+name=名字
+nation=国家
+natural=自然的
+nature=自然
+near=附近
+need=需要
+never=从不
+new=新的
+news=新闻
+newspaper=报纸
+next=下一个
+nice=好的
+night=夜晚
+no=不
+none=没有一个
+nor=也不
+note=笔记；注意
+nothing=没有什么
+notice=注意到
+now=现在
+number=数字
+occur=发生
+offer=提供
+office=办公室
+often=经常
+oil=油
+old=旧的；年老的
+on=在……上
+once=一次；曾经
+one=一
+only=仅仅
+open=打开
+operation=手术；运作
+opportunity=机会
+option=选择
+order=命令；订单
+other=其他的
+others=其他人
+our=我们的
+out=出去
+outside=外面
+over=在……上方；结束
+own=拥有；自己的
+page=页
+pain=疼痛
+paint=画；颜料
+paper=纸；论文
+parent=父母
+part=部分
+partner=伙伴
+party=聚会；政党
+pass=通过
+past=过去
+patient=病人；耐心的
+pattern=模式
+pay=支付
+peace=和平
+people=人们
+perhaps=也许
+period=时期
+person=人
+personal=个人的
+phone=电话
+photo=照片
+pick=挑选
+picture=图片
+piece=片；块
+place=地方
+plan=计划
+plant=种植；工厂
+play=玩；播放
+please=请
+pleasure=快乐
+point=点；指出
+police=警察
+policy=政策
+politic=政治的
+poor=贫穷的
+popular=流行的
+position=位置；职位
+possible=可能的
+post=邮寄；帖子
+power=力量；电力
+practice=练习
+prepare=准备
+present=现在的；呈现
+president=总统
+pressure=压力
+pretty=漂亮的；相当
+prevent=阻止
+price=价格
+private=私人的
+probably=大概
+problem=问题
+process=过程
+produce=生产
+program=程序；节目
+progress=进步
+project=项目
+promise=承诺
+protect=保护
+prove=证明
+provide=提供
+public=公开的
+pull=拉
+purpose=目的
+push=推
+put=放
+quality=质量
+question=问题
+quick=快的
+quiet=安静的
+quite=相当
+race=比赛；种族
+radio=收音机
+raise=提高；举起
+range=范围
+rare=罕见的
+rather=相当；宁愿
+reach=到达
+read=读
+ready=准备好的
+real=真的
+reason=原因
+receive=收到
+recent=最近的
+recognize=认出
+recommend=推荐
+record=记录
+red=红色的
+reduce=减少
+reflect=反映；反思
+refuse=拒绝
+regard=认为
+region=地区
+regular=规律的
+relate=联系
+relationship=关系
+remain=保持；剩余
+remember=记得
+remind=提醒
+remove=移除
+repair=修理
+repeat=重复
+replace=替换
+reply=回答
+report=报道
+represent=代表
+request=请求
+require=要求
+research=研究
+resource=资源
+respect=尊重
+respond=回应
+rest=休息；其余
+result=结果
+return=返回
+reveal=揭示
+review=回顾；评论
+reward=奖励
+rich=富有的
+ride=骑
+right=正确的；权利
+rise=上升
+risk=风险
+road=道路
+role=角色
+room=房间
+rule=规则
+run=跑；经营
+rush=冲；匆忙
+safe=安全的
+same=相同的
+save=拯救；保存
+say=说
+scene=场景
+school=学校
+science=科学
+second=第二；秒
+secret=秘密
+section=部分
+see=看见
+seem=似乎
+sell=卖
+send=发送
+sense=感觉；意义
+separate=分离
+serious=严肃的
+serve=服务
+service=服务
+set=设置；一套
+settle=解决；定居
+several=几个
+sex=性别
+shall=将
+shape=形状
+share=分享
+she=她
+short=短的
+should=应该
+shoulder=肩膀
+show=展示
+side=边
+sign=签名；迹象
+signal=信号
+since=自从；既然
+sing=唱
+single=单一的
+sister=姐妹
+sit=坐
+site=地点；网站
+situation=情况
+six=六
+size=尺寸
+skill=技能
+sleep=睡觉
+slow=慢的
+small=小的
+smart=聪明的
+smile=微笑
+social=社会的
+society=社会
+soldier=士兵
+solution=解决办法
+some=一些
+someone=某人
+something=某事
+sometimes=有时
+son=儿子
+song=歌曲
+soon=很快
+sorry=抱歉的
+sort=种类；分类
+sound=声音；听起来
+source=来源
+south=南
+space=空间
+speak=说
+special=特别的
+specific=具体的
+speech=演讲
+spend=花费
+sport=运动
+staff=员工
+stage=阶段；舞台
+stand=站立；忍受
+standard=标准
+star=星星；明星
+start=开始
+state=状态；陈述
+station=车站
+stay=停留
+step=步骤
+still=仍然
+stock=股票；库存
+stop=停止
+store=商店；储存
+story=故事
+straight=直的
+strange=奇怪的
+street=街道
+strength=力量
+strong=强壮的
+structure=结构
+student=学生
+study=学习；研究
+stuff=东西
+style=风格
+subject=主题；科目
+succeed=成功
+success=成功
+such=这样的
+sudden=突然的
+suffer=遭受
+suggest=建议；表明
+summer=夏天
+support=支持
+sure=确定的
+surprise=惊讶
+surround=包围
+survive=幸存
+take=拿；花费
+talk=谈话
+tall=高的
+target=目标
+task=任务
+teach=教
+team=团队
+technology=技术
+tell=告诉
+temper=脾气
+temperature=温度
+ten=十
+tend=倾向于
+term=术语；学期
+terrible=糟糕的
+test=测试
+than=比
+thank=感谢
+that=那；引导从句
+the=这（定冠词）
+their=他们的
+them=他们
+then=然后
+there=那里
+these=这些
+they=他们
+thing=东西
+think=认为
+third=第三
+this=这个
+those=那些
+though=尽管
+thought=想法
+thousand=千
+threat=威胁
+three=三
+through=穿过
+throughout=贯穿
+throw=扔
+time=时间；次数
+tiny=极小的
+tired=疲惫的
+title=标题
+today=今天
+together=一起
+tomorrow=明天
+tonight=今晚
+too=也；太
+top=顶部
+total=总共
+touch=触摸
+tough=艰难的
+toward=朝向
+town=城镇
+trade=贸易
+train=训练；火车
+travel=旅行
+treat=对待；治疗
+tree=树
+trial=审判；试验
+trip=旅行
+trouble=麻烦
+true=真的
+trust=信任
+truth=真相
+try=尝试
+turn=转动；转变
+twice=两次
+type=类型
+under=在……下面
+understand=理解
+unit=单位
+until=直到
+up=向上
+upon=在……之上
+urban=城市的
+use=使用
+usually=通常
+value=价值
+various=各种的
+very=非常
+victim=受害者
+view=观点；景色
+violence=暴力
+voice=声音
+wait=等待
+wake=醒来
+walk=走路
+wall=墙
+want=想要
+war=战争
+warm=温暖的
+warn=警告
+wash=洗
+waste=浪费
+watch=观看
+water=水
+way=方式
+weak=虚弱的
+wealth=财富
+wear=穿
+weather=天气
+week=周
+weekend=周末
+weight=重量
+welcome=欢迎
+welfare=福利
+well=好；井
+west=西
+wet=湿的
+what=什么
+whatever=无论什么
+when=当……时
+whenever=无论何时
+where=哪里
+whether=是否
+which=哪一个
+while=当……时；然而
+whisper=低语
+white=白色的
+who=谁
+whole=整个的
+whom=谁（宾格）
+why=为什么
+wide=宽的
+wife=妻子
+wild=野生的
+will=将；意愿
+win=赢
+wind=风；缠绕
+window=窗口
+wish=希望；愿望
+with=和；用
+within=在……之内
+without=没有
+woman=女人
+wonder=想知道；奇迹
+wonderful=精彩的
+word=词
+work=工作；奏效
+worker=工人
+world=世界
+worry=担心
+worse=更糟的
+worst=最糟的
+worth=值得
+would=将会
+write=写
+wrong=错误的
+yard=院子
+year=年
+yes=是
+yet=尚未；仍然
+young=年轻的
+your=你的
+yourself=你自己
+`;
+const DICT = {};
+DICT_RAW.trim().split(/\n+/).forEach(line=>{const i=line.indexOf('=');if(i>0)DICT[line.slice(0,i).trim().toLowerCase()]=line.slice(i+1).trim()});
+const PHRASES = [
+  'look into','look after','look forward to','look up to','look down on','break out','break up','break down',
+  'figure out','find out','get over','get along with','get rid of','get used to','put up with','put off',
+  'run into','run out of','come up with','come across','come up','take off','take on','take over','take part in',
+  'turn out','turn into','turn up','turn down','give up','give in','give away','bring up','bring about',
+  'carry on','carry out','check out','check in','deal with','depend on','focus on','insist on','keep on',
+  'lead to','live up to','make up','make sense','make sure','pay off','pick up','point out','refer to',
+  'set up','set off','settle down','show up','slow down','speak up','stand out','stick to','think about',
+  'think of','try out','watch out','work out','worry about','be able to','be about to','be likely to',
+  'as a result','in the end','on the other hand','at least','at first','in fact','even though','as soon as'
+];
+const PHRASE_SET = new Set(PHRASES);
+/* ---------- IndexedDB + localStorage 回退 ---------- */
+const DB = {
+  db:null, fallback:false,
+  init(){
+    return new Promise(resolve=>{
+      let req;
+      try{req=indexedDB.open('ci-ban-reader',1)}catch(e){this.fallback=true;resolve();return}
+      req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('cache'))d.createObjectStore('cache')};
+      req.onsuccess=()=>{this.db=req.result;resolve()};
+      req.onerror=()=>{this.fallback=true;resolve()};
+      setTimeout(()=>{if(!this.db&&!this.fallback){this.fallback=true;resolve()}},2500);
+    });
+  },
+  async get(store,key){
+    if(this.fallback||!this.db){const v=localStorage.getItem('cb_'+store+'_'+key);return v?JSON.parse(v):null}
+    return new Promise(res=>{const t=this.db.transaction(store,'readonly').objectStore(store).get(key);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)});
+  },
+  async set(store,key,val){
+    if(this.fallback||!this.db){try{localStorage.setItem('cb_'+store+'_'+key,JSON.stringify(val))}catch(e){toast('本地存储空间不足，请在设置里导出备份')}return}
+    return new Promise(res=>{const t=this.db.transaction(store,'readwrite').objectStore(store).put(val,key);t.onsuccess=()=>res();t.onerror=()=>res()});
+  },
+  async keys(store){
+    if(this.fallback||!this.db){return Object.keys(localStorage).filter(k=>k.startsWith('cb_'+store+'_')).map(k=>k.slice(('cb_'+store+'_').length))}
+    return new Promise(res=>{const r=this.db.transaction(store,'readonly').objectStore(store).getAllKeys();r.onsuccess=()=>res(r.result);r.onerror=()=>res([])});
+  },
+  async all(store){
+    const ks=await this.keys(store),out={};for(const k of ks)out[k]=await this.get(store,k);return out;
+  }
+};
+/* ---------- 全局状态 ---------- */
+const S={book:null,ch:0,mode:'both',vocab:[],terms:{},card:null,picked:[],observer:null,reviewQueue:[],reviewCur:null};
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+function settings(){try{return JSON.parse(localStorage.getItem('cb_settings')||'{}')}catch(e){return {}}}
+function saveSettings(){localStorage.setItem('cb_settings',JSON.stringify(currentSettings()))}
+function currentSettings(){return {
+  engine:$('setEngine').value,endpoint:$('setEndpoint').value.trim(),key:$('setKey').value.trim(),
+  model:$('setModel').value.trim(),style:$('setStyle').value,rate:parseFloat($('setRate').value)||0.95,
+  terms:$('setTerms').value,mode:$('setMode').value}}
+function loadSettings(){const s=settings();$('setEngine').value=s.engine||'mymemory';$('setEndpoint').value=s.endpoint||'';$('setKey').value=s.key||'';$('setModel').value=s.model||'';$('setStyle').value=s.style||'smooth';$('setRate').value=s.rate||0.95;$('setTerms').value=s.terms||'';$('setMode').value=s.mode||'both';S.terms={};($('setTerms').value||'').split(/\n+/).forEach(l=>{const i=l.indexOf('=');if(i>0)S.terms[l.slice(0,i).trim().toLowerCase()]=l.slice(i+1).trim()});S.mode=s.mode||'both'}
+/* ---------- ZIP / EPUB / DOCX 解析（纯前端，无需联网） ---------- */
+async function readZip(file){
+  const buf=new Uint8Array(await file.arrayBuffer());const dv=new DataView(buf.buffer);
+  let eocd=-1;for(let i=buf.length-22;i>=Math.max(0,buf.length-66000);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error('不是有效的 EPUB / DOCX（ZIP）文件');
+  const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);const entries=new Map();
+  for(let i=0;i<count;i++){
+    if(off+46>buf.length||dv.getUint32(off,true)!==0x02014b50)break;
+    const method=dv.getUint16(off+10,true),compSize=dv.getUint32(off+20,true);
+    const nameLen=dv.getUint16(off+28,true),extraLen=dv.getUint16(off+30,true),commentLen=dv.getUint16(off+32,true);
+    const localOff=dv.getUint32(off+42,true);
+    const name=new TextDecoder().decode(buf.subarray(off+46,off+46+nameLen));
+    entries.set(name,{method,compSize,localOff});off+=46+nameLen+extraLen+commentLen;
+  }
+  return {buf,dv,entries};
+}
+async function unzip(zip,name){
+  let e=zip.entries.get(name);if(!e&&!name.startsWith('/'))e=zip.entries.get('/'+name);
+  if(!e)return null;
+  const lo=e.localOff,nameLen=zip.dv.getUint16(lo+26,true),extraLen=zip.dv.getUint16(lo+28,true);
+  const start=lo+30+nameLen+extraLen;const data=zip.buf.subarray(start,start+e.compSize);
+  if(e.method===0)return new TextDecoder('utf-8').decode(data);
+  if(e.method===8){
+    if(typeof DecompressionStream==='undefined')throw new Error('当前浏览器不支持解压，请换用 Edge / Chrome 新版');
+    const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return await new Response(stream).text();
+  }
+  throw new Error('不支持的压缩方式：'+e.method);
+}
+function normPath(base,href){
+  href=href.split('#')[0].split('?')[0];if(href.startsWith('/'))return href.slice(1);
+  const parts=(base.includes('/')?base.slice(0,base.lastIndexOf('/')+1):'').split('/').filter(Boolean);
+  href.split('/').forEach(p=>{if(p==='.'||p==='')return;if(p==='..')parts.pop();else parts.push(p)});
+  return parts.join('/');
+}
+function attrs(tag){const o={};const re=/([\w:.-]+)\s*=\s*"([^"]*)"/g;let m;while((m=re.exec(tag)))o[m[1]]=m[2];return o}
+function decodeEntities(s){return s.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCharCode(parseInt(n,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n))}
+function htmlToParagraphs(html){
+  let t=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'');
+  t=t.replace(/<\/(p|div|h[1-6]|li|blockquote)>/gi,'\n').replace(/<br\s*\/?\s*>/gi,'\n');
+  t=t.replace(/<[^>]+>/g,'');
+  return decodeEntities(t).split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>1);
+}
+async function parseEpub(file){
+  const zip=await readZip(file);const container=await unzip(zip,'META-INF/container.xml');
+  if(!container)throw new Error('EPUB 缺少 META-INF/container.xml');
+  const opfPath=(container.match(/full-path\s*=\s*"([^"]+)"/)||[])[1];
+  if(!opfPath)throw new Error('EPUB 未找到 content.opf');
+  const opf=await unzip(zip,opfPath);if(!opf)throw new Error('无法读取 '+opfPath);
+  const manifest={};(opf.match(/<item\b[^>]*\/?>/gi)||[]).forEach(tag=>{const a=attrs(tag);if(a.id)manifest[a.id]=a});
+  const spine=(opf.match(/<itemref\b[^>]*\/?>/gi)||[]).map(tag=>attrs(tag).idref).filter(Boolean);
+  const titleTag=(opf.match(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/i)||[])[1];
+  const title=titleTag?decodeEntities(titleTag.replace(/<[^>]+>/g,'')).trim():'未命名书籍';
+  const chapters=[];
+  for(const id of spine){
+    const item=manifest[id];if(!item||!/html/i.test(item['media-type']||''))continue;
+    const path=normPath(opfPath,item.href);const html=await unzip(zip,path);if(!html)continue;
+    const paras=htmlToParagraphs(html);if(!paras.length)continue;
+    const tt=(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1];
+    chapters.push({title:tt?decodeEntities(tt.replace(/<[^>]+>/g,'')).trim():(item.href||('第'+(chapters.length+1)+'章')),paras});
+  }
+  if(!chapters.length)throw new Error('没有解析出可读章节');
+  return {title,chapters};
+}
+async function parseDocx(file){
+  const zip=await readZip(file);const xml=await unzip(zip,'word/document.xml');
+  if(!xml)throw new Error('DOCX 缺少 word/document.xml');
+  const body=xml.replace(/<w:tab[^>]*\/?>/g,'\t').split(/<\/w:p>/).map(p=>{
+    return decodeEntities(p.replace(/<[^>]+>/g,'')).trim();
+  }).filter(x=>x.length>1);
+  return {title:file.name.replace(/\.docx$/i,''),chapters:[{title:'正文',paras:body}]};
+}
+function parsePlain(text,name){const paras=text.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>1);return {title:name.replace(/\.(txt|md)$/i,''),chapters:[{title:'正文',paras}]}}
+/* ---------- 文本切词与点击 ---------- */
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function tokenHtml(text){
+  const re=/[A-Za-z]+(?:['’\-][A-Za-z]+)*|\s+|[^A-Za-z\s]+/g;let out='',m;
+  while((m=re.exec(text))){
+    const t=m[0];
+    if(/^[A-Za-z]/.test(t))out+='<span class="w" data-w="'+escapeHtml(t)+'">'+escapeHtml(t)+'</span>';
+    else out+=escapeHtml(t);
+  }
+  return out;
+}
+function lemma(w){let x=w.toLowerCase().replace(/[’']s$/,'');if(x.length>4&&x.endsWith('ies'))return x.slice(0,-3)+'y';if(x.length>4&&x.endsWith('ing'))return x.slice(0,-3);if(x.length>4&&x.endsWith('ed'))return x.slice(0,-2);return x}
+function wordContext(span){
+  const p=span.closest('.para');const text=p?p.dataset.raw:'';
+  let idx=0;
+  if(p&&span.firstChild){try{const r=document.createRange();r.selectNodeContents(p);r.setEnd(span.firstChild,0);idx=r.toString().length}catch(e){idx=text.indexOf(span.dataset.w)}}
+  const phrase=findPhrase(span);return {word:span.dataset.w,phrase,sentence:currentSentence(text,idx,span.dataset.w),para:p};
+}
+function findPhrase(span){
+  const p=span.parentElement;const spans=Array.from(p.querySelectorAll('.w'));const i=spans.indexOf(span);if(i<0)return '';
+  for(let len=5;len>=2;len--){
+    for(let start=i;start>=0&&start>=i-len+1;start--){
+      if(start+len>spans.length)continue;
+      if(i<start||i>=start+len)continue;
+      const cand=spans.slice(start,start+len).map(s=>s.dataset.w.toLowerCase()).join(' ');
+      if(PHRASE_SET.has(cand))return spans.slice(start,start+len).map(s=>s.dataset.w).join(' ');
+    }
+  }
+  return '';
+}
+function currentSentence(text,idx,word){
+  if(idx<0)idx=text.indexOf(word);if(idx<0)return text.slice(0,240);
+  let a=text.lastIndexOf('.',idx-1),b=Math.max(a,text.lastIndexOf('!',idx-1)),c=Math.max(b,text.lastIndexOf('?',idx-1));
+  a=Math.max(a,b,c);a=a<0?0:a+1;
+  let e=text.length;['.','!','?'].forEach(ch=>{const j=text.indexOf(ch,idx+word.length);if(j>0&&j<e)e=j+1});
+  return text.slice(a,e).trim()||text.slice(0,240);
+}
+/* ---------- 翻译引擎 ---------- */
+function stylePrompt(){return {smooth:'用通顺自然的中文翻译，不要逐字硬译',literal:'逐句直译，尽量保留原文语序和结构',plain:'用中文小白能懂的话翻译，必要时补充简短解释'}[settings().style||'smooth']}
+function splitText(text,max){
+  const segs=text.match(/[^.!?]+[.!?]*\s*/g)||[text];const parts=[];let cur='';
+  for(const s of segs){
+    if((cur+s).length>max){if(cur.trim())parts.push(cur.trim());cur=s;
+      while(cur.length>max){parts.push(cur.slice(0,max).trim());cur=cur.slice(max)}
+    }else cur+=s;
+  }
+  if(cur.trim())parts.push(cur.trim());return parts;
+}
+async function translate(text,dir,opts){
+  opts=opts||{};const cfg=settings();
+  const canLong=cfg.engine==='custom'&&cfg.endpoint&&cfg.key;
+  if(!canLong&&text.length>480){
+    const parts=[];for(const c of splitText(text,440))parts.push(await translate(c,dir,Object.assign({},opts,{_chunk:true})));
+    return parts.join(dir==='en2zh'?'':'');
+  }
+  const ck='t|'+(cfg.engine||'mymemory')+'|'+(cfg.style||'smooth')+'|'+dir+'|'+(opts.mode||'')+'|'+text;
+  const hit=await DB.get('cache',ck);if(hit&&!opts.force)return hit;
+  let out;
+  if(cfg.engine==='custom'&&cfg.endpoint&&cfg.key)out=await translateCustom(text,dir,opts);
+  else if(cfg.engine==='native'&&window.Translator)out=await translateNative(text,dir);
+  else out=await translateMyMemory(text,dir);
+  out=applyTerms(out);
+  await DB.set('cache',ck,out);return out;
+}
+let lastReqAt=0;
+async function translateMyMemory(text,dir){
+  if(text.length>480)throw new Error('免费接口单次最多 480 字符，请改用自定义 AI 接口');
+  const gap=Math.max(0,350-(Date.now()-lastReqAt));if(gap)await new Promise(r=>setTimeout(r,gap));lastReqAt=Date.now();
+  const pair=dir==='en2zh'?'en|zh-CN':'zh-CN|en';
+  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(pair)+'&de=reader%40example.com';
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const r=await fetch(url,{signal:ctl.signal});
+    if(r.status===429)throw new Error('免费接口今日额度已用完，请在设置里改用自定义 AI 接口');
+    if(!r.ok)throw new Error('翻译接口返回 '+r.status);
+    const j=await r.json();if(j.responseStatus!==200)throw new Error(j.responseDetails||'翻译失败');
+    return decodeEntities(j.responseData.translatedText||'');
+  }catch(e){if(e.name==='AbortError')throw new Error('翻译超时，请检查网络');throw e}
+  finally{clearTimeout(to)}
+}
+async function translateCustom(text,dir,opts){
+  const cfg=settings();const base=cfg.endpoint.replace(/\/+$/,'');const url=/\/chat\/completions$/.test(base)?base:base+'/chat/completions';
+  const sys=opts.mode==='parse'
+    ? '你是英语长难句分析助手。把句子按主干、从句、状语拆成若干部分，每部分先给英文原文，再用中文说明它在句中的角色与意思。每行格式为：[角色] 英文 || 中文说明。不要输出其他内容。'
+    : opts.mode==='word'
+    ? '你是英语阅读助手。用户会给出单词和所在句子。请用中文回答两行：第一行「释义：」给出该词在此句中的准确意思；第二行「说明：」用一句话解释为什么是这个意思。不要输出其他内容。'
+    : (dir==='en2zh'?'把用户输入的英文翻译成中文。':'把用户输入的中文翻译成英文。')+stylePrompt()+'只输出译文，不要解释。';
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),40000);
+  try{
+    const r=await fetch(url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model||'glm-4-flash',messages:[{role:'system',content:sys},{role:'user',content:text}],temperature:0.3})});
+    if(!r.ok)throw new Error('接口返回 '+r.status+' '+(await r.text()).slice(0,160));
+    const j=await r.json();const msg=j.choices&&j.choices[0]&&j.choices[0].message;
+    if(!msg)throw new Error('接口返回格式异常');return String(msg.content||'').trim();
+  }catch(e){if(e.name==='AbortError')throw new Error('翻译超时');if(e instanceof TypeError)throw new Error('接口请求被浏览器拦截（CORS / 网络），请检查地址是否允许跨域');throw e}
+  finally{clearTimeout(to)}
+}
+let nativeTranslator={};
+async function translateNative(text,dir){
+  const key=dir;if(!nativeTranslator[key])nativeTranslator[key]=await Translator.create({sourceLanguage:dir==='en2zh'?'en':'zh',targetLanguage:dir==='en2zh'?'zh':'en'});
+  return await nativeTranslator[key].translate(text);
+}
+function applyTerms(s){for(const k in S.terms){if(!k)continue;try{s=s.replace(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),S.terms[k])}catch(e){}}return s}
+/* ---------- 阅读渲染 ---------- */
+function renderBook(){
+  if(!S.book){$('empty').style.display='';$('reader').style.display='none';return}
+  $('empty').style.display='none';$('reader').style.display='';
+  $('bookTitle').textContent=S.book.title;
+  $('bookMeta').textContent=S.book.chapters.length+' 章 · '+S.book.chapters.reduce((n,c)=>n+c.paras.length,0)+' 段';
+  const sel=$('chapterSelect');sel.innerHTML=S.book.chapters.map((c,i)=>'<option value="'+i+'">'+(i+1)+'. '+escapeHtml(c.title)+'</option>').join('');
+  sel.value=S.ch;document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+  renderChapter();
+}
+function renderChapter(){
+  if(!S.book)return;const ch=S.book.chapters[S.ch];if(!ch)return;
+  $('chapterSelect').value=S.ch;
+  const total=ch.paras.reduce((n,p)=>n+p.length,0);
+  $('chStat').textContent='约 '+total+' 词 · 生词密度（估算）'+estimateDensity(ch.paras)+'%';
+  const box=$('content');box.innerHTML='';
+  ch.paras.forEach((text,i)=>{
+    const d=document.createElement('div');d.className='para mode-'+S.mode;d.dataset.raw=text;d.dataset.i=i;d.dataset.dir=(S.book&&S.book.dir)||'en2zh';
+    d.innerHTML='<div class="en">'+tokenHtml(text)+'</div><button class="reveal-btn">展开译文</button><div class="cn"><span class="busy">译文待生成</span></div>';
+    box.appendChild(d);
+    d.querySelector('.reveal-btn').onclick=()=>d.classList.toggle('open');
+  });
+  if(S.observer)S.observer.disconnect();
+  S.observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)ensurePara(e.target)}),{rootMargin:'300px'});
+  box.querySelectorAll('.para').forEach(p=>S.observer.observe(p));
+  /* 首屏兜底：后台标签页里 IntersectionObserver 可能不触发 */
+  const ps=box.querySelectorAll('.para');for(let i=0;i<Math.min(2,ps.length);i++)ensurePara(ps[i]);
+  /* 其余只翻译进入视口的段落，避免一次性打满免费接口额度 */
+}
+function ensurePara(p){
+  const cn=p.querySelector('.cn');if(cn.dataset.done)return;cn.dataset.done='1';
+  const text=p.dataset.raw;cn.textContent='翻译中…';
+  translate(text,p.dataset.dir||'en2zh').then(t=>{cn.textContent=t;cn.dataset.ok='1'}).catch(e=>{cn.dataset.done='';cn.innerHTML='<span class="busy">'+escapeHtml(e.message||'翻译失败')+' · <a href="#" class="retry">重试</a></span>';const r=cn.querySelector('.retry');if(r)r.onclick=ev=>{ev.preventDefault();cn.dataset.done='';ensurePara(p)}});
+}
+function estimateDensity(paras){
+  const text=paras.join(' ');const words=text.match(/[A-Za-z]+/g)||[];
+  const known=new Set(Object.keys(DICT).concat(['the','and','that','with','this','have','from','they','would','there','which','their','been','were','said','more','will','about','when','what','your','could','them']));
+  const rare=words.filter(w=>w.length>3&&!known.has(lemma(w)));
+  return words.length?Math.round(rare.length/words.length*100):0;
+}
+/* ---------- 点词卡片 ---------- */
+function showCard(span,ev){
+  hideCard();const ctx=wordContext(span);const term=ctx.phrase||ctx.word;
+  S.card={term,word:ctx.word,phrase:ctx.phrase,sentence:ctx.sentence,spans:[]};
+  S.picked.forEach(s=>s.classList.remove('picked'));S.picked=[];
+  const p=span.parentElement;const all=Array.from(p.querySelectorAll('.w'));
+  const parts=term.toLowerCase().split(' ');
+  if(ctx.phrase){const start=all.indexOf(span);for(let i=0;i<parts.length;i++)if(all[start+i]){all[start+i].classList.add('picked');S.picked.push(all[start+i])}}
+  else{span.classList.add('picked');S.picked.push(span)}
+  const c=$('wordcard');$('wcWord').textContent=term;$('wcTag').textContent=ctx.phrase?'短语':'单词';
+  $('wcMean').textContent=DICT[lemma(term)]||'离线词库中暂无，正在查询…';
+  $('wcCtx').textContent='查询中…';c.classList.add('show');
+  const r=span.getBoundingClientRect();let left=Math.min(window.innerWidth-345,Math.max(10,r.left));let top=r.bottom+10;
+  if(top+340>window.innerHeight)top=Math.max(10,r.top-330);
+  c.style.left=left+'px';c.style.top=top+'px';
+  $('wcSave').textContent=S.vocab.some(v=>v.term.toLowerCase()===term.toLowerCase())?'已收录 ✓':'加入生词本';
+  const lm=lemma(term);
+  if(DICT[lm])$('wcMean').textContent=DICT[lm];
+  translate(term,'en2zh').then(m=>{if(S.card&&S.card.term===term&&(!DICT[lm]||m!==term))$('wcMean').textContent=m}).catch(()=>{});
+  const cfg=settings();
+  if(cfg.engine==='custom'&&cfg.endpoint&&cfg.key){
+    translate('词：'+term+'\n句子：'+ctx.sentence,'en2zh',{mode:'word'}).then(t=>{if(S.card&&S.card.term===term)$('wcCtx').textContent=t.replace(/^释义：|^说明：/gm,'').trim()}).catch(e=>{if(S.card&&S.card.term===term)$('wcCtx').textContent='解释失败：'+e.message});
+  }else{
+    const short=ctx.sentence.length>300?ctx.sentence.slice(0,300):ctx.sentence;
+    translate(short,'en2zh').then(t=>{if(S.card&&S.card.term===term)$('wcCtx').textContent=t}).catch(e=>{if(S.card&&S.card.term===term)$('wcCtx').textContent=e.message});
+  }
+}
+function hideCard(){$('wordcard').classList.remove('show');S.picked.forEach(s=>s.classList.remove('picked'));S.picked=[];S.card=null}
+/* ---------- 长难句拆解 ---------- */
+function splitClauses(sentence){
+  const parts=sentence.split(/,\s*(?=and|but|because|which|who|that|when|while|although|though|if|so|or|because)/i).filter(Boolean);
+  return parts.length>1?parts:[sentence];
+}
+async function openParse(){
+  if(!S.card)return;const s=S.card.sentence;
+  $('modalTitle').textContent='长难句拆解';$('modalBody').innerHTML='<div class="busy">分析中…</div>';$('modal').classList.add('show');
+  const cfg=settings();let rows=[];
+  if(cfg.engine==='custom'&&cfg.endpoint&&cfg.key){
+    try{
+      const raw=await translate(s,'en2zh',{mode:'parse'});
+      rows=raw.split(/\n+/).filter(Boolean).map(line=>{
+        const m=line.match(/^\[?([^\]】]{1,12})\]?\s*(.*?)\s*\|\|\s*(.*)$/);
+        return m?{role:m[1].trim(),en:m[2].trim(),cn:m[3].trim()}:{role:'分句',en:line,cn:''};
+      });
+    }catch(e){rows=[{role:'提示',en:'',cn:'拆解失败：'+e.message}]}
+  }else{
+    const cs=splitClauses(s);
+    for(let i=0;i<cs.length;i++){
+      let cn='';try{cn=await translate(cs[i],'en2zh')}catch(e){cn=e.message}
+      rows.push({role:i===0?'主干':/^(and|but|because|which|who|that|when|while|although|though|if|so|or)\b/i.test(cs[i])?'从句/状语':'并列分句',en:cs[i],cn});
+    }
+    rows.push({role:'说明',en:'',cn:'配置自己的 AI 接口后，可获得更准确的语法角色分析。'});
+  }
+  $('modalBody').innerHTML=rows.map(r=>'<div class="clause"><b>'+escapeHtml(r.role)+'</b>'+(r.en?'<div class="e">'+escapeHtml(r.en)+'</div>':'')+(r.cn?'<div class="c">'+escapeHtml(r.cn)+'</div>':'')+'</div>').join('');
+}
+/* ---------- 生词本与复习 ---------- */
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function plusDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function saveVocab(){
+  if(!S.card)return;const t=S.card.term;
+  const mean=$('wcMean').textContent&&$('wcMean').textContent!=='离线词库中暂无，正在查询…'?$('wcMean').textContent:($('wcCtx').textContent||'');
+  const idx=S.vocab.findIndex(v=>v.term.toLowerCase()===t.toLowerCase());
+  if(idx>=0){S.vocab[idx].count++;S.vocab[idx].last=today();toast('已更新次数')}
+  else{
+    S.vocab.unshift({term:t,meaning:mean,sentence:S.card.sentence,book:S.book?S.book.title:'',date:today(),last:today(),next:plusDays(1),stage:0,count:1});
+    toast('已加入生词本');
+  }
+  await DB.set('kv','vocab',S.vocab);$('wcSave').textContent='已收录 ✓';renderVocab();
+}
+function renderVocab(){
+  const box=$('vocabList');
+  if(!S.vocab.length){box.innerHTML='<div class="empty" style="padding:40px">还没有生词。阅读时点一个词试试。</div>';return}
+  box.innerHTML=S.vocab.map((v,i)=>'<div class="vitem"><div class="vw">'+escapeHtml(v.term)+'</div><div class="vm">'+escapeHtml(v.meaning||'—')+'<div class="ve">'+escapeHtml((v.sentence||'').slice(0,150))+'</div></div><div class="vd">'+escapeHtml(v.date||'')+' · '+escapeHtml(v.book||'')+'<br><button class="btn sm" data-del="'+i+'" style="margin-top:4px">删除</button></div></div>').join('');
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{S.vocab.splice(+b.dataset.del,1);await DB.set('kv','vocab',S.vocab);renderVocab()});
+}
+async function startReview(){
+  const due=S.vocab.filter(v=>!v.next||v.next<=today());
+  if(!due.length){toast('今天没有到期复习的词');return}
+  S.reviewQueue=due.slice();S.reviewCur=null;$('reviewBox').style.display='';nextReview();
+}
+function nextReview(){
+  if(!S.reviewQueue.length){$('reviewBox').style.display='none';toast('复习完成');return}
+  S.reviewCur=S.reviewQueue[0];
+  $('reviewBox').innerHTML='<div class="review"><div style="font-size:12px;color:var(--ink2)">待复习 '+S.reviewQueue.length+' 个</div><div class="q">'+escapeHtml(S.reviewCur.term)+'</div><div class="ctx">'+escapeHtml((S.reviewCur.sentence||'').slice(0,220))+'</div><div id="revAns" style="display:none"><div class="ans">'+escapeHtml(S.reviewCur.meaning||'（无释义）')+'</div><div class="review-btns"><button class="btn" data-r="0">忘了</button><button class="btn" data-r="1">模糊</button><button class="btn primary" data-r="2">记得</button></div></div><button class="btn sm" id="revShow">显示答案</button></div>';
+  $('revShow').onclick=()=>{$('revAns').style.display='';$('revShow').style.display='none'};
+  $('reviewBox').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{
+    const r=+b.dataset.r;const v=S.reviewCur;
+    v.stage=r===2?Math.min((v.stage||0)+1,4):r===1?Math.max(1,(v.stage||0)):0;
+    v.next=plusDays([1,2,4,7,15][v.stage]);v.last=today();
+    await DB.set('kv','vocab',S.vocab);S.reviewQueue.shift();nextReview();renderVocab();
+  });
+}
+function download(name,content,type){const b=new Blob([content],{type:type||'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+/* ---------- 导入 ---------- */
+function detectDir(text){const zh=(text.match(/[\u4e00-\u9fa5]/g)||[]).length,en=(text.match(/[A-Za-z]/g)||[]).length;return zh>en?'zh2en':'en2zh'}
+async function addPlainBook(text,name){
+  const b=parsePlain(text,name);b.dir=detectDir(text);b.id=Date.now()+'';b.created=new Date().toISOString();
+  await DB.set('kv','book_'+b.id,b);await DB.set('kv','current',b.id);S.book=b;S.ch=0;renderBook();toast('已载入：'+b.title);
+}
+function pasteBook(){
+  const t=prompt('粘贴文本（中文/英文都可以，会自动识别）：');if(!t||!t.trim())return;
+  addPlainBook(t,'粘贴的文本-'+today());
+}
+async function handleFile(file){
+  try{
+    toast('正在解析 '+file.name+' …');
+    const ext=file.name.split('.').pop().toLowerCase();let book;
+    if(ext==='epub')book=await parseEpub(file);
+    else if(ext==='docx')book=await parseDocx(file);
+    else book=parsePlain(await file.text(),file.name);
+    if(!book.chapters.length)throw new Error('没有解析出内容');
+    book.dir=detectDir(book.chapters.map(c=>c.paras.slice(0,2).join(' ')).join(' '));
+    book.id=Date.now()+'';book.created=new Date().toISOString();
+    await DB.set('kv','book_'+book.id,book);await DB.set('kv','current',book.id);
+    S.book=book;S.ch=0;renderBook();toast('已导入：'+book.title);
+  }catch(e){toast('导入失败：'+(e.message||e))}
+}
+/* ---------- OCR（本地识别，首次需下载模型） ---------- */
+async function handleOcr(file){
+  try{
+    toast('正在识别图片文字…');let text='';
+    if(window.TextDetector){
+      const img=await createImageBitmap(file);const d=new TextDetector();const found=await d.detect(img);
+      text=found.map(x=>x.rawValue).join('\n');
+    }
+    if(!text){
+      toast('首次使用需加载本地识别模型，请稍候…');
+      const mod=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
+      const r=await mod.recognize(file,'eng');text=r.data.text;
+    }
+    if(!text.trim())throw new Error('没有识别出文字');
+    const book=parsePlain(text,file.name.replace(/\.[^.]+$/,''));book.id=Date.now()+'';book.created=new Date().toISOString();
+    await DB.set('kv','book_'+book.id,book);await DB.set('kv','current',book.id);S.book=book;S.ch=0;renderBook();toast('识别完成');
+  }catch(e){toast('OCR 失败：'+(e.message||e)+'（首次使用需要联网下载模型）')}
+}
+/* ---------- 备份 / 恢复 ---------- */
+async function backup(){
+  const kv=await DB.all('kv'),cache=await DB.all('cache');
+  download('词伴备份-'+today()+'.json',JSON.stringify({version:1,exported:new Date().toISOString(),settings:settings(),kv,cache},null,2),'application/json');
+}
+async function restore(file){
+  try{
+    const j=JSON.parse(await file.text());if(!j.kv)throw new Error('备份格式不对');
+    for(const k in j.kv)await DB.set('kv',k,j.kv[k]);
+    for(const k in (j.cache||{}))await DB.set('cache',k,j.cache[k]);
+    if(j.settings){localStorage.setItem('cb_settings',JSON.stringify(j.settings));loadSettings()}
+    await initData();toast('备份已恢复');
+  }catch(e){toast('恢复失败：'+(e.message||e))}
+}
+/* ---------- 事件绑定 ---------- */
+function switchPage(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+  if(name==='vocab')renderVocab();
+}
+async function initData(){
+  S.vocab=(await DB.get('kv','vocab'))||[];
+  const cur=await DB.get('kv','current');
+  if(cur)S.book=(await DB.get('kv','book_'+cur))||null;
+  renderBook();renderVocab();
+}
+function bind(){
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchPage(t.dataset.page));
+  $('btnOpen').onclick=()=>$('fileInput').click();
+  $('fileInput').onchange=e=>{if(e.target.files[0])handleFile(e.target.files[0]);e.target.value=''};
+  $('btnOcr').onclick=()=>$('ocrInput').click();
+  $('ocrInput').onchange=e=>{if(e.target.files[0])handleOcr(e.target.files[0]);e.target.value=''};
+  $('btnBackup').onclick=()=>{if(confirm('确定导出备份吗？\n\n点「确定」= 导出备份文件\n点「取消」= 从备份文件恢复'))backup();else $('backupInput').click()};
+  $('backupInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
+  $('btnSettings').onclick=()=>switchPage('settings');
+  $('btnSaveSettings').onclick=()=>{saveSettings();loadSettings();toast('设置已保存');if(S.mode!==currentSettings().mode){S.mode=currentSettings().mode;renderChapter()}};
+  $('btnPaste').onclick=pasteBook;
+  $('btnPasteTop').onclick=pasteBook;
+  $('btnCloseBook').onclick=async()=>{S.book=null;await DB.set('kv','current','');renderBook()};
+  $('prevCh').onclick=()=>{if(S.ch>0){S.ch--;renderChapter()}};
+  $('nextCh').onclick=()=>{if(S.book&&S.ch<S.book.chapters.length-1){S.ch++;renderChapter()}};
+  $('chapterSelect').onchange=e=>{S.ch=+e.target.value;renderChapter()};
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));renderChapter()});
+  $('content').addEventListener('click',e=>{
+    const w=e.target.closest('.w');if(w){showCard(w,e);return}
+    if(e.target.classList.contains('w'))return;
+  });
+  $('wcClose').onclick=hideCard;
+  $('wcSpeak').onclick=()=>{if(!S.card)return;speak(S.card.term)};
+  $('wcParse').onclick=openParse;
+  $('wcSave').onclick=saveVocab;
+  $('modalClose').onclick=()=>$('modal').classList.remove('show');
+  $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};
+  $('btnReview').onclick=startReview;
+  $('btnAnki').onclick=()=>download('词伴生词-'+today()+'.tsv',S.vocab.map(v=>[v.term,v.meaning||'',v.sentence||'',v.book||''].map(x=>String(x).replace(/\t/g,' ').replace(/\n/g,' ')).join('\t')).join('\n'));
+  $('btnMd').onclick=()=>download('词伴生词-'+today()+'.md','# 生词本\n\n'+S.vocab.map(v=>'## '+v.term+'\n\n- 释义：'+(v.meaning||'')+'\n- 原句：'+(v.sentence||'')+'\n- 来源：'+(v.book||'')+'（'+v.date+'）').join('\n\n'));
+  $('btnClearVocab').onclick=async()=>{if(confirm('确定清空全部生词？此操作不可撤销。')){S.vocab=[];await DB.set('kv','vocab',[]);renderVocab()}};
+  $('btnPrint').onclick=()=>window.print();
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideCard();$('modal').classList.remove('show')}});
+  document.addEventListener('click',e=>{const c=$('wordcard');if(c.classList.contains('show')&&!c.contains(e.target)&&!e.target.closest('.w'))hideCard()});
+  ['dragover','drop'].forEach(ev=>$('empty').addEventListener(ev,e=>{
+    e.preventDefault();if(ev==='drop'&&e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);
+  }));
+}
+function speak(text){if(!window.speechSynthesis)return toast('当前浏览器不支持朗读');const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=(settings().rate||0.95);speechSynthesis.cancel();speechSynthesis.speak(u)}
+(async function init(){
+  await DB.init();loadSettings();bind();
+  for(const b of PRELOAD_BOOKS){
+    if(!b||!b.chapters||!b.chapters.length)continue;
+    b.id=b.id||('preload-'+b.title);
+    await DB.set('kv','book_'+b.id,b);
+    if(!await DB.get('kv','preload_done_'+b.id)){await DB.set('kv','current',b.id);await DB.set('kv','preload_done_'+b.id,1)}
+  }
+  await initData();
+  $('storageNote').innerHTML='当前存储方式：<b>'+(DB.fallback?'本地存储（localStorage）':'IndexedDB')+'</b>。书籍、译文缓存和生词都保存在这台设备的浏览器中；清除浏览器数据会一并删除，建议定期导出备份。'+(location.protocol==='file:'?'<br>从本地文件打开时，部分在线 API 可能因跨域限制无法调用，可改用免费接口或支持跨域的服务。':'');
+})();
+</script>
+</body>
+</html>
