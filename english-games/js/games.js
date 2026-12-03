@@ -390,45 +390,142 @@
     }});
 
   /* 9. Concentration - match emoji and word cards */
-  GAMES.push({ id: 'concentration', icon: '🧠', name: 'Concentration 记忆配对', tag: '记忆', desc: '翻开卡片，把图片和英文单词配成一对。',
+  GAMES.push({ id: 'concentration', icon: '🧠', name: 'Concentration 记忆配对', tag: '记忆', desc: '翻开卡片，把图片和英文单词配成一对。看不懂可点「译」查意思（不会自动记生词）。',
     play: function (mount) {
       var words = C.pickWords(Math.min(5, qCount()), { visual: true });
       if (words.length < 2) { mount.innerHTML = '<div class="empty">词条不足</div>'; return; }
-      var cards = [], first = null, lock = false, matched = 0, moves = 0;
+      var byKey = {}; words.forEach(function (w) { byKey[w.w] = w; });
+      var cards = [], first = null, lock = false, matched = 0, moves = 0, missed = {};
       words.forEach(function (w) { cards.push({ t: 'em', v: w.em, key: w.w }); cards.push({ t: 'w', v: w.w, key: w.w }); });
       cards = C.shuffle(cards);
       function layout() {
         mount.innerHTML = C.gameHeader({ name: 'Concentration 记忆配对', icon: '🧠', extra: '<span>步数 <b id="moves">0</b></span>' }) + '<div class="game-body" id="gbody"></div>';
         C.bindGameHeader(layout); draw();
       }
+      // 卡片正面：内容 + 独立的「译」按钮（只查看，不写入生词库）
+      function face(c) {
+        return '<span class="cv">' + E(c.v) + '</span>' +
+          '<button class="mem-tr" title="仅查看中文，不加入生词库">译</button>';
+      }
+      function bindTr(btn, key) {
+        var tr = btn.querySelector('.mem-tr');
+        if (!tr) return;
+        tr.onclick = function (e) {
+          e.stopPropagation();
+          if (!btn.classList.contains('flipped') && !btn.classList.contains('matched')) return;
+          var item = byKey[key], fb = document.getElementById('fb');
+          if (item && fb) {
+            fb.className = 'feedback';
+            fb.innerHTML = '<b>' + E(item.w) + '</b> ' + E(item.z) + ' · ' + E(item.ex) +
+              ' <span class="dim">' + E(item.exz) + '</span> <span class="tag-hint">仅查看 · 结束后可手动加入生词库</span>';
+          }
+        };
+      }
       function draw() {
-        var html = '<p class="prompt">翻开卡片，配对图片与单词</p><div class="mem-grid" id="mem">';
+        var html = '<p class="prompt">翻开卡片，配对图片与单词 · 点「译」只看意思，不会自动记生词</p><div class="mem-grid" id="mem">';
         cards.forEach(function (c, i) { html += '<button class="mem-card" data-i="' + i + '">?</button>'; });
         html += '</div><div class="feedback" id="fb"></div>';
         document.getElementById('gbody').innerHTML = html;
         Array.prototype.forEach.call(document.querySelectorAll('.mem-card'), function (btn) {
+          var i = +btn.dataset.i, c = cards[i];
+          btn.innerHTML = '?';
+          bindTr(btn, c.key);
           btn.onclick = function () {
             if (lock || btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
-            var i = +btn.dataset.i, c = cards[i];
-            btn.classList.add('flipped'); btn.textContent = c.v;
+            btn.classList.add('flipped');
+            btn.innerHTML = face(c);
+            bindTr(btn, c.key);
+            C.speak(c.key);
             if (!first) { first = { i: i, key: c.key, btn: btn }; return; }
             moves++; document.getElementById('moves').textContent = moves;
             if (first.key === c.key) {
               first.btn.classList.add('matched'); btn.classList.add('matched'); first = null; matched++;
               if (matched === words.length) finish();
             } else {
+              // 配错只标记待复习，不写入生词库
+              missed[first.key] = true; missed[c.key] = true;
+              var fb = document.getElementById('fb');
+              if (fb) {
+                fb.className = 'feedback no';
+                fb.innerHTML = '✗ 不匹配：' + E(first.key) + ' / ' + E(c.key) + ' · 结束后可在词表里手动加入生词库';
+              }
               lock = true;
               var a = first.btn, b = btn; first = null;
-              setTimeout(function () { a.classList.remove('flipped'); a.textContent = '?'; b.classList.remove('flipped'); b.textContent = '?'; lock = false; }, 700);
+              setTimeout(function () {
+                a.classList.remove('flipped'); a.innerHTML = '?'; b.classList.remove('flipped'); b.innerHTML = '?';
+                bindTr(a, cards[+a.dataset.i].key); bindTr(b, cards[+b.dataset.i].key);
+                lock = false;
+              }, 900);
             }
           };
         });
         document.getElementById('moves').textContent = moves;
       }
       function finish() {
-        var score = Math.max(10, words.length * 20 - Math.max(0, moves - words.length) * 2);
-        C.recordResult('Concentration', score, words.length, words.length, []);
-        document.getElementById('gbody').innerHTML = '<div class="summary"><h2>🎉 全部配对成功</h2><div class="score-big">' + score + '</div><p>用了 ' + moves + ' 步</p><button class="btn primary" id="againBtn">再来一局</button> <button class="btn" id="homeBtn">返回主页</button></div>';
+        var missKeys = Object.keys(missed), correct = words.length - missKeys.length;
+        var score = Math.max(10, words.length * 20 - Math.max(0, moves - words.length) * 2 - missKeys.length * 3);
+        var wrongItems = missKeys.map(function (k) { return byKey[k]; }).filter(Boolean);
+        // 错题本照常记录（生词库完全由用户手动决定）
+        C.recordResult('Concentration', score, words.length, correct, wrongItems);
+        var PAGE_SIZE = 3, page = 0, pages = Math.max(1, Math.ceil(words.length / PAGE_SIZE));
+        document.getElementById('gbody').innerHTML =
+          '<div class="summary"><h2>🎉 全部配对成功</h2><div class="score-big">' + score + '</div>' +
+          '<p>用了 ' + moves + ' 步 · 点英文旁的「译」看中文，觉得不会的点右侧加入生词库</p>' +
+          '<div class="review-head">本局词表</div><div class="review-list" id="reviewList"></div>' +
+          '<div class="review-pager" id="reviewPager"></div>' +
+          '<div style="margin-top:18px"><button class="btn primary" id="againBtn">再来一局</button> <button class="btn" id="homeBtn">返回主页</button></div></div>';
+        function bindReview() {
+          var box = document.getElementById('reviewList');
+          var inLib = {};
+          C.newwords().forEach(function (x) { inLib[x.w] = true; });
+          box.innerHTML = words.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(function (w, i) {
+            var bad = !!missed[w.w], added = !!inLib[w.w];
+            return '<div class="review-row' + (bad ? ' bad' : '') + '" data-i="' + (page * PAGE_SIZE + i) + '">' +
+              '<div class="review-line">' +
+              '<button class="mini-speak" data-w="' + E(w.w) + '">🔊</button>' +
+              '<b>' + E(w.w) + '</b>' + (bad ? '<span class="need">配错过</span>' : '') +
+              '<button class="tr-toggle" type="button">译</button>' +
+              '<button class="add-nw' + (added ? ' added' : '') + '" data-w="' + E(w.w) + '">' +
+              (added ? '✓ 已加入' : '＋ 加入生词库') + '</button>' +
+              '</div>' +
+              '<div class="review-detail" style="display:none">' +
+              '<div class="rw-cn">' + E(w.z) + '</div>' +
+              '<div class="rw-ex">' + E(w.ex || '') + '</div><div class="rw-exz">' + E(w.exz || '') + '</div>' +
+              '</div></div>';
+          }).join('');
+          Array.prototype.forEach.call(box.querySelectorAll('.review-row'), function (row) {
+            var tg = row.querySelector('.tr-toggle'), d = row.querySelector('.review-detail');
+            tg.onclick = function (e) {
+              e.stopPropagation();
+              var open = d.style.display !== 'none';
+              d.style.display = open ? 'none' : 'block';
+              tg.textContent = open ? '译' : '收起';
+              tg.classList.toggle('on', !open);
+              row.classList.toggle('open', !open);
+            };
+            var sp = row.querySelector('.mini-speak');
+            sp.onclick = function (e) { e.stopPropagation(); C.speak(sp.dataset.w); };
+            var add = row.querySelector('.add-nw');
+            if (!add.classList.contains('added')) {
+              add.onclick = function (e) {
+                e.stopPropagation();
+                if (C.addNewWord(byKey[add.dataset.w])) {
+                  add.textContent = '✓ 已在生词库'; add.classList.add('added');
+                }
+              };
+            }
+          });
+          var pager = document.getElementById('reviewPager');
+          pager.innerHTML = pages > 1
+            ? '<button class="page-btn" id="prevReview"' + (page === 0 ? ' disabled' : '') + '>← 上一页</button>' +
+              '<span class="page-num">' + (page + 1) + ' / ' + pages + '</span>' +
+              '<button class="page-btn" id="nextReview"' + (page === pages - 1 ? ' disabled' : '') + '>下一页 →</button>'
+            : '';
+          var prev = document.getElementById('prevReview'), next = document.getElementById('nextReview');
+          if (prev) prev.onclick = function () { if (page > 0) { page--; bindReview(); } };
+          if (next) next.onclick = function () { if (page < pages - 1) { page++; bindReview(); } };
+        }
+        bindReview();
         document.getElementById('againBtn').onclick = layout; document.getElementById('homeBtn').onclick = function () { C.navigate('#/'); };
       }
       layout();

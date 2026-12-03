@@ -112,10 +112,39 @@ header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid 
 
 /* memory cards */
 .mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:620px;margin:auto}
-.mem-card{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--brand);color:#fff;font-size:26px;display:grid;place-items:center;transition:.2s}
+.mem-card{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--brand);color:#fff;font-size:26px;display:grid;place-items:center;transition:.2s;position:relative;padding:6px}
 .mem-card.flipped{background:#fff;color:var(--ink);border-color:var(--brand)}
-.mem-card.matched{background:var(--green-soft);color:var(--green);border-color:var(--green);opacity:.7}
+.mem-card.matched{background:var(--green-soft);color:var(--green);border-color:var(--green);opacity:.85}
 .mem-card .lbl{font-size:13px}
+.mem-card .cv{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(14px,3.4vw,24px)}
+.mem-tr{position:absolute;right:4px;bottom:4px;border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand);border-radius:6px;font-size:11px;font-weight:700;padding:2px 6px;cursor:pointer;z-index:2}
+.mem-tr:hover{background:var(--brand);color:#fff}
+.tag-hint{color:var(--muted);font-size:12px}
+.dim{color:var(--muted)}
+.review-head{font-weight:700;margin:18px 0 6px}
+.review-list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.review-row{border-bottom:1px solid var(--line);font-size:14px}
+.review-row:last-child{border-bottom:0}
+.review-row.bad{background:#fff6f6}
+.review-row.open{background:var(--brand-soft)}
+.review-line{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:42px}
+.review-line .need{color:var(--red);font-size:11px;font-weight:700;white-space:nowrap}
+.review-line b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-toggle{flex:none;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:6px;font-size:12px;font-weight:700;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.tr-toggle:hover{border-color:var(--brand);color:var(--brand)}
+.tr-toggle.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.review-detail{padding:0 10px 10px 34px;line-height:1.6;text-align:left}
+.review-detail .rw-cn{color:var(--brand);font-weight:700}
+.review-detail .rw-ex{color:var(--ink)}
+.review-detail .rw-exz{color:var(--muted);font-size:12px}
+.add-nw{margin-left:auto;flex:none;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.add-nw.added{background:var(--green-soft);color:var(--green);border-color:var(--green);cursor:default}
+.mini-speak{border:0;background:none;cursor:pointer;font-size:15px;padding:0;flex:none}
+.review-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.page-btn{border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:7px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.page-btn:hover:not(:disabled){border-color:var(--brand);background:var(--brand-soft)}
+.page-btn:disabled{color:var(--muted);border-color:var(--line);background:#f8fafc;cursor:default}
+.page-num{font-size:12px;color:var(--muted);white-space:nowrap}
 
 /* reveal */
 .reveal-box{width:180px;height:180px;border-radius:var(--r);background:#f1f5f9;border:2px dashed var(--line);display:grid;place-items:center;font-size:90px;margin:0 auto 22px;filter:blur(var(--blur,12px));transition:filter .2s}
