@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>侦探事务所 · 推理小游戏合集</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+:root{
+  --bg:#11100e; --paper:#e9dfc8; --paper2:#dcd0b4; --ink:#2a241b; --ink2:#5c5040;
+  --gold:#d4a55a; --gold-d:#8a6a32; --red:#a83232; --green:#4f7a4a;
+  --line:#6b5d45; --shadow:rgba(0,0,0,.55);
+}
+html,body{background:var(--bg);color:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100%}
+body{padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;line-height:1.6}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.wrap{max-width:520px;margin:0 auto}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 12px;border-bottom:1px solid var(--line)}
+.hd .logo{font-family:Georgia,"Songti SC",serif;font-size:19px;letter-spacing:2px;color:var(--gold)}
+.hd .sub{font-size:11px;color:#8f8069;letter-spacing:1px}
+.stats{display:flex;gap:14px;font-size:12px;color:var(--gold);padding:10px 2px}
+.stats b{color:var(--paper);font-weight:600}
+h1{font-family:Georgia,"Songti SC",serif;font-size:22px;color:var(--gold);letter-spacing:2px;margin:18px 0 4px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:17px;color:var(--gold);margin:14px 0 8px}
+.desc{font-size:13px;color:#a89a82;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.folder{background:var(--paper);color:var(--ink);border-radius:4px;padding:16px 12px 14px;position:relative;min-height:132px;box-shadow:0 4px 12px var(--shadow);text-align:left;border:1px solid #b7a888;transition:transform .12s}
+.folder:active{transform:scale(.97)}
+.folder:before{content:"";position:absolute;top:-7px;left:14px;width:46px;height:10px;background:var(--gold-d);border-radius:2px 2px 0 0}
+.folder .no{font-size:10px;color:var(--ink2);letter-spacing:1px}
+.folder .nm{font-family:Georgia,"Songti SC",serif;font-size:17px;font-weight:600;margin:6px 0 4px;color:#3a2f1f}
+.folder .ds{font-size:11px;color:var(--ink2);line-height:1.4}
+.folder .st{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--red)}
+.folder .seal{position:absolute;right:8px;top:10px;width:30px;height:30px;border:2px solid var(--red);border-radius:50%;color:var(--red);font-size:9px;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);opacity:.55;font-family:serif}
+.bar{display:flex;align-items:center;gap:10px;margin:14px 0}
+.btn{background:var(--paper);color:var(--ink);padding:11px 18px;border-radius:4px;font-size:14px;font-weight:600;min-height:44px;border:1px solid #b7a888}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold-d)}
+.btn.gold{background:var(--gold);color:#241c0e;border-color:var(--gold)}
+.btn.red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.sm{padding:8px 12px;min-height:38px;font-size:13px}
+.modes{display:flex;gap:10px;margin:12px 0 20px}
+.modes .btn{flex:1;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:10px 0 20px}
+.cell{aspect-ratio:1;background:#211e19;border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;color:#8f8069;min-height:52px}
+.cell.done{background:var(--paper);color:var(--ink);border-color:var(--gold)}
+.cell .s{font-size:9px;color:var(--red);letter-spacing:-1px}
+.cell.lock{opacity:.35}
+.qbox{background:var(--paper);color:var(--ink);border-radius:4px;padding:16px 14px;box-shadow:0 3px 10px var(--shadow);border:1px solid #b7a888;margin:12px 0;position:relative}
+.qbox .tag{font-size:10px;color:var(--ink2);letter-spacing:1px;margin-bottom:8px}
+.line{font-size:15px;color:#2a241b;padding:8px 0;border-bottom:1px dashed #c4b79c}
+.line:last-child{border-bottom:none}
+.who{font-weight:700;color:var(--red);margin-right:6px}
+.opts{display:flex;gap:8px;margin-top:8px}
+.opt{flex:1;padding:10px 6px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:#f5edd9;color:var(--ink2);font-size:14px;text-align:center}
+.opt.on{background:var(--gold);color:#241c0e;border-color:var(--gold-d);font-weight:700}
+.sus{display:block;width:100%;text-align:left;background:var(--paper);color:var(--ink);border:1px solid #b7a888;border-radius:4px;padding:12px;margin-bottom:10px}
+.sus.on{border:2px solid var(--red);background:#f2e4d2}
+.sus .n{font-weight:700;color:var(--red);margin-bottom:4px}
+.sus .l{font-size:14px;padding:3px 0}
+.card2{background:var(--paper);color:var(--ink);border:1px solid #b7a888;border-radius:4px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+.card2 .idx{width:24px;height:24px;flex:none;background:var(--gold-d);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+.card2 .txt{flex:1;font-size:14px}
+.card2 .mv{display:flex;flex-direction:column;gap:3px}
+.card2 .mv button{width:34px;height:22px;background:#d8cbb0;border-radius:3px;font-size:11px;color:var(--ink)}
+.cipher{font-family:"Courier New",monospace;font-size:30px;letter-spacing:8px;text-align:center;color:var(--red);background:#f5edd9;border:1px dashed var(--line);padding:16px 8px;border-radius:4px;word-break:break-all}
+.hint{font-size:13px;color:var(--ink2);padding:6px 0;border-bottom:1px dashed #c4b79c}
+.ansin{width:100%;padding:12px;font-size:20px;letter-spacing:4px;text-align:center;text-transform:uppercase;font-family:"Courier New",monospace;background:#f5edd9;border:1px solid var(--line);border-radius:4px;color:var(--ink);margin-top:12px}
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.keys button{background:#d8cbb0;color:var(--ink);border-radius:3px;min-height:38px;font-size:14px;font-weight:600}
+.keys button:active{background:var(--gold)}
+.fact{background:#2a2620;border-left:3px solid var(--gold);padding:10px 12px;font-size:13px;color:#d8cbb0;margin-bottom:12px;border-radius:0 4px 4px 0}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal{background:var(--paper);color:var(--ink);border-radius:6px;padding:22px 18px;width:100%;max-width:420px;max-height:88vh;overflow:auto;box-shadow:0 10px 40px #000;position:relative;border:2px solid var(--gold-d)}
+.modal .seal2{position:absolute;right:14px;top:14px;width:54px;height:54px;border:3px solid var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-family:serif;font-size:13px;transform:rotate(-15deg);opacity:.75;text-align:center;line-height:1.1}
+.modal h3{font-family:Georgia,"Songti SC",serif;font-size:20px;color:var(--red);margin-bottom:6px;padding-right:64px}
+.modal .stars{font-size:20px;color:var(--red);letter-spacing:3px;margin-bottom:12px}
+.modal .truth{background:#f5edd9;border-left:3px solid var(--gold-d);padding:12px;font-size:13px;line-height:1.7;margin:12px 0;border-radius:0 4px 4px 0}
+.modal .row{display:flex;gap:8px;margin-top:14px}
+.modal .row .btn{flex:1;text-align:center}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#2a2620;color:var(--paper);padding:10px 18px;border-radius:20px;font-size:13px;border:1px solid var(--gold-d);z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{background:#211e19;border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12px;color:#6f6350}
+.badge.got{background:var(--gold);color:#241c0e;border-color:var(--gold);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BANK = {
+ "knights": [
+  {
+   "lv": 1,
+   "n": 2,
+   "title": "第1案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "乙是骗子"
+    },
+    {
+     "name": "乙",
+     "line": "甲和乙是同类"
+    }
+   ],
+   "solution": [
+    "骑士",
+    "骗子"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骑士，说「乙是骗子」——这句是真话，骑士该说真话，对得上 ✓\n2. 乙是骗子，说「甲和乙是同类」——这句是假话，骗子该说假话，对得上 ✓\n\n为什么不能换？比如假设甲是骗子：\n那 甲 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "2 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 2,
+   "n": 3,
+   "title": "第2案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "我和丙不是同类"
+    },
+    {
+     "name": "乙",
+     "line": "丙在说谎"
+    },
+    {
+     "name": "丙",
+     "line": "这里恰好有1个骗子"
+    }
+   ],
+   "solution": [
+    "骗子",
+    "骑士",
+    "骗子"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骗子，说「我和丙不是同类」——这句是假话，骗子该说假话，对得上 ✓\n2. 乙是骑士，说「丙在说谎」——这句是真话，骑士该说真话，对得上 ✓\n3. 丙是骗子，说「这里恰好有1个骗子」——这句是假话，骗子该说假话，对得上 ✓\n\n为什么不能换？比如假设乙是骗子：\n那 乙 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "3 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 3,
+   "n": 3,
+   "title": "第3案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "乙在说谎"
+    },
+    {
+     "name": "乙",
+     "line": "我和丙是同类"
+    },
+    {
+     "name": "丙",
+     "line": "乙在说谎"
+    }
+   ],
+   "solution": [
+    "骑士",
+    "骗子",
+    "骑士"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骑士，说「乙在说谎」——这句是真话，骑士该说真话，对得上 ✓\n2. 乙是骗子，说「我和丙是同类」——这句是假话，骗子该说假话，对得上 ✓\n3. 丙是骑士，说「乙在说谎」——这句是真话，骑士该说真话，对得上 ✓\n\n为什么不能换？比如假设乙是骗子：\n那 乙 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "3 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 4,
+   "n": 3,
+   "title": "第4案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "我和丙是同类"
+    },
+    {
+     "name": "乙",
+     "line": "这里恰好有1个骗子"
+    },
+    {
+     "name": "丙",
+     "line": "这里恰好有1个骗子"
+    }
+   ],
+   "solution": [
+    "骗子",
+    "骑士",
+    "骑士"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骗子，说「我和丙是同类」——这句是假话，骗子该说假话，对得上 ✓\n2. 乙是骑士，说「这里恰好有1个骗子」——这句是真话，骑士该说真话，对得上 ✓\n3. 丙是骑士，说「这里恰好有1个骗子」——这句是真话，骑士该说真话，对得上 ✓\n\n为什么不能换？比如假设甲是骗子：\n那 甲 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "3 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 5,
+   "n": 4,
+   "title": "第5案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "丙说的是真话"
+    },
+    {
+     "name": "乙",
+     "line": "我和丁是同类"
+    },
+    {
+     "name": "丙",
+     "line": "乙是骗子"
+    },
+    {
+     "name": "丁",
+     "line": "乙说的是真话"
+    }
+   ],
+   "solution": [
+    "骗子",
+    "骑士",
+    "骗子",
+    "骑士"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骗子，说「丙说的是真话」——这句是假话，骗子该说假话，对得上 ✓\n2. 乙是骑士，说「我和丁是同类」——这句是真话，骑士该说真话，对得上 ✓\n3. 丙是骗子，说「乙是骗子」——这句是假话，骗子该说假话，对得上 ✓\n4. 丁是骑士，说「乙说的是真话」——这句是真话，骑士该说真话，对得上 ✓\n\n为什么不能换？比如假设甲是骗子：\n那 甲 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "4 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 6,
+   "n": 4,
+   "title": "第6案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "这里恰好有2个骑士"
+    },
+    {
+     "name": "乙",
+     "line": "甲是骗子"
+    },
+    {
+     "name": "丙",
+     "line": "乙是骑士"
+    },
+    {
+     "name": "丁",
+     "line": "甲说的是真话"
+    }
+   ],
+   "solution": [
+    "骑士",
+    "骗子",
+    "骗子",
+    "骑士"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骑士，说「这里恰好有2个骑士」——这句是真话，骑士该说真话，对得上 ✓\n2. 乙是骗子，说「甲是骗子」——这句是假话，骗子该说假话，对得上 ✓\n3. 丙是骗子，说「乙是骑士」——这句是假话，骗子该说假话，对得上 ✓\n4. 丁是骑士，说「甲说的是真话」——这句是真话，骑士该说真话，对得上 ✓\n\n为什么不能换？比如假设乙是骗子：\n那 乙 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "4 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 7,
+   "n": 4,
+   "title": "第7案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "丙是骑士"
+    },
+    {
+     "name": "乙",
+     "line": "丙是骗子"
+    },
+    {
+     "name": "丙",
+     "line": "我和丁是同类"
+    },
+    {
+     "name": "丁",
+     "line": "我和甲不是同类"
+    }
+   ],
+   "solution": [
+    "骗子",
+    "骑士",
+    "骗子",
+    "骑士"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骗子，说「丙是骑士」——这句是假话，骗子该说假话，对得上 ✓\n2. 乙是骑士，说「丙是骗子」——这句是真话，骑士该说真话，对得上 ✓\n3. 丙是骗子，说「我和丁是同类」——这句是假话，骗子该说假话，对得上 ✓\n4. 丁是骑士，说「我和甲不是同类」——这句是真话，骑士该说真话，对得上 ✓\n\n为什么不能换？比如假设乙是骗子：\n那 乙 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "4 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 8,
+   "n": 4,
+   "title": "第8案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "乙在说谎"
+    },
+    {
+     "name": "乙",
+     "line": "这里恰好有2个骗子"
+    },
+    {
+     "name": "丙",
+     "line": "乙说的是真话"
+    },
+    {
+     "name": "丁",
+     "line": "乙说的是真话"
+    }
+   ],
+   "solution": [
+    "骑士",
+    "骗子",
+    "骗子",
+    "骗子"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骑士，说「乙在说谎」——这句是真话，骑士该说真话，对得上 ✓\n2. 乙是骗子，说「这里恰好有2个骗子」——这句是假话，骗子该说假话，对得上 ✓\n3. 丙是骗子，说「乙说的是真话」——这句是假话，骗子该说假话，对得上 ✓\n4. 丁是骗子，说「乙说的是真话」——这句是假话，骗子该说假话，对得上 ✓\n\n为什么不能换？比如假设甲是骗子：\n那 甲 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "4 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 9,
+   "n": 4,
+   "title": "第9案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "乙在说谎"
+    },
+    {
+     "name": "乙",
+     "line": "我和甲不是同类"
+    },
+    {
+     "name": "丙",
+     "line": "乙说的是真话"
+    },
+    {
+     "name": "丁",
+     "line": "乙在说谎"
+    }
+   ],
+   "solution": [
+    "骗子",
+    "骑士",
+    "骑士",
+    "骗子"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骗子，说「乙在说谎」——这句是假话，骗子该说假话，对得上 ✓\n2. 乙是骑士，说「我和甲不是同类」——这句是真话，骑士该说真话，对得上 ✓\n3. 丙是骑士，说「乙说的是真话」——这句是真话，骑士该说真话，对得上 ✓\n4. 丁是骗子，说「乙在说谎」——这句是假话，骗子该说假话，对得上 ✓\n\n为什么不能换？比如假设甲是骗子：\n那 甲 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "4 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 10,
+   "n": 5,
+   "title": "第10案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "丙是骗子"
+    },
+    {
+     "name": "乙",
+     "line": "甲说的是真话"
+    },
+    {
+     "name": "丙",
+     "line": "我和丁不是同类"
+    },
+    {
+     "name": "丁",
+     "line": "我和甲是同类"
+    },
+    {
+     "name": "戊",
+     "line": "丙说的是真话"
+    }
+   ],
+   "solution": [
+    "骑士",
+    "骑士",
+    "骗子",
+    "骗子",
+    "骗子"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骑士，说「丙是骗子」——这句是真话，骑士该说真话，对得上 ✓\n2. 乙是骑士，说「甲说的是真话」——这句是真话，骑士该说真话，对得上 ✓\n3. 丙是骗子，说「我和丁不是同类」——这句是假话，骗子该说假话，对得上 ✓\n4. 丁是骗子，说「我和甲是同类」——这句是假话，骗子该说假话，对得上 ✓\n5. 戊是骗子，说「丙说的是真话」——这句是假话，骗子该说假话，对得上 ✓\n\n为什么不能换？比如假设甲是骗子：\n那 甲 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "5 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 11,
+   "n": 5,
+   "title": "第11案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "乙在说谎"
+    },
+    {
+     "name": "乙",
+     "line": "丁是骑士"
+    },
+    {
+     "name": "丙",
+     "line": "这里恰好有1个骗子"
+    },
+    {
+     "name": "丁",
+     "line": "丙说的是真话"
+    },
+    {
+     "name": "戊",
+     "line": "丙在说谎"
+    }
+   ],
+   "solution": [
+    "骑士",
+    "骗子",
+    "骗子",
+    "骗子",
+    "骑士"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骑士，说「乙在说谎」——这句是真话，骑士该说真话，对得上 ✓\n2. 乙是骗子，说「丁是骑士」——这句是假话，骗子该说假话，对得上 ✓\n3. 丙是骗子，说「这里恰好有1个骗子」——这句是假话，骗子该说假话，对得上 ✓\n4. 丁是骗子，说「丙说的是真话」——这句是假话，骗子该说假话，对得上 ✓\n5. 戊是骑士，说「丙在说谎」——这句是真话，骑士该说真话，对得上 ✓\n\n为什么不能换？比如假设甲是骗子：\n那 甲 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "5 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 12,
+   "n": 5,
+   "title": "第12案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "这里恰好有2个骗子"
+    },
+    {
+     "name": "乙",
+     "line": "丙是骑士"
+    },
+    {
+     "name": "丙",
+     "line": "戊在说谎"
+    },
+    {
+     "name": "丁",
+     "line": "戊是骗子"
+    },
+    {
+     "name": "戊",
+     "line": "我和丙不是同类"
+    }
+   ],
+   "solution": [
+    "骗子",
+    "骗子",
+    "骗子",
+    "骗子",
+    "骑士"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骗子，说「这里恰好有2个骗子」——这句是假话，骗子该说假话，对得上 ✓\n2. 乙是骗子，说「丙是骑士」——这句是假话，骗子该说假话，对得上 ✓\n3. 丙是骗子，说「戊在说谎」——这句是假话，骗子该说假话，对得上 ✓\n4. 丁是骗子，说「戊是骗子」——这句是假话，骗子该说假话，对得上 ✓\n5. 戊是骑士，说「我和丙不是同类」——这句是真话，骑士该说真话，对得上 ✓\n\n为什么不能换？比如假设丙是骗子：\n那 丙 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "5 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 13,
+   "n": 5,
+   "title": "第13案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "乙是骑士"
+    },
+    {
+     "name": "乙",
+     "line": "戊在说谎"
+    },
+    {
+     "name": "丙",
+     "line": "戊说的是真话"
+    },
+    {
+     "name": "丁",
+     "line": "这里恰好有4个骑士"
+    },
+    {
+     "name": "戊",
+     "line": "这里恰好有1个骗子"
+    }
+   ],
+   "solution": [
+    "骑士",
+    "骑士",
+    "骗子",
+    "骗子",
+    "骗子"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骑士，说「乙是骑士」——这句是真话，骑士该说真话，对得上 ✓\n2. 乙是骑士，说「戊在说谎」——这句是真话，骑士该说真话，对得上 ✓\n3. 丙是骗子，说「戊说的是真话」——这句是假话，骗子该说假话，对得上 ✓\n4. 丁是骗子，说「这里恰好有4个骑士」——这句是假话，骗子该说假话，对得上 ✓\n5. 戊是骗子，说「这里恰好有1个骗子」——这句是假话，骗子该说假话，对得上 ✓\n\n为什么不能换？比如假设乙是骗子：\n那 乙 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "5 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 14,
+   "n": 5,
+   "title": "第14案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "乙是骗子"
+    },
+    {
+     "name": "乙",
+     "line": "戊说的是真话"
+    },
+    {
+     "name": "丙",
+     "line": "甲是骗子"
+    },
+    {
+     "name": "丁",
+     "line": "丙在说谎"
+    },
+    {
+     "name": "戊",
+     "line": "我和乙是同类"
+    }
+   ],
+   "solution": [
+    "骗子",
+    "骑士",
+    "骑士",
+    "骗子",
+    "骑士"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骗子，说「乙是骗子」——这句是假话，骗子该说假话，对得上 ✓\n2. 乙是骑士，说「戊说的是真话」——这句是真话，骑士该说真话，对得上 ✓\n3. 丙是骑士，说「甲是骗子」——这句是真话，骑士该说真话，对得上 ✓\n4. 丁是骗子，说「丙在说谎」——这句是假话，骗子该说假话，对得上 ✓\n5. 戊是骑士，说「我和乙是同类」——这句是真话，骑士该说真话，对得上 ✓\n\n为什么不能换？比如假设甲是骗子：\n那 甲 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "5 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  },
+  {
+   "lv": 15,
+   "n": 5,
+   "title": "第15案 · 证人身份",
+   "people": [
+    {
+     "name": "甲",
+     "line": "这里恰好有2个骑士"
+    },
+    {
+     "name": "乙",
+     "line": "甲是骑士"
+    },
+    {
+     "name": "丙",
+     "line": "这里恰好有1个骑士"
+    },
+    {
+     "name": "丁",
+     "line": "丙在说谎"
+    },
+    {
+     "name": "戊",
+     "line": "这里恰好有1个骗子"
+    }
+   ],
+   "solution": [
+    "骗子",
+    "骗子",
+    "骑士",
+    "骗子",
+    "骗子"
+   ],
+   "analysis": "核对一遍（骑士说真话，骗子说假话）：\n1. 甲是骗子，说「这里恰好有2个骑士」——这句是假话，骗子该说假话，对得上 ✓\n2. 乙是骗子，说「甲是骑士」——这句是假话，骗子该说假话，对得上 ✓\n3. 丙是骑士，说「这里恰好有1个骑士」——这句是真话，骑士该说真话，对得上 ✓\n4. 丁是骗子，说「丙在说谎」——这句是假话，骗子该说假话，对得上 ✓\n5. 戊是骗子，说「这里恰好有1个骗子」——这句是假话，骗子该说假话，对得上 ✓\n\n为什么不能换？比如假设丁是骗子：\n那 丁 该说假话，可按这个身份推下去，他这句话会是真话——自己跟自己打架，走不通。\n\n只有上面那一种配法能让每句话都对上。",
+   "brief": "5 名证人，骑士句句属实，骗子句句虚假。逐一判定每个人的身份。"
+  }
+ ],
+ "contradictions": [
+  {
+   "lv": 1,
+   "title": "第1案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我看见老张在书店。",
+     "我十点前就睡了。"
+    ],
+    [
+     "我昨晚一直在书店。",
+     "闭店后我直接回了家。"
+    ],
+    [
+     "书店十点关门。",
+     "我昨晚没出过门。"
+    ]
+   ],
+   "answer": 0,
+   "fact": "书店每晚 22:00 关门，案发时间 22:30。",
+   "analysis": "甲说『看见老张在书店』，又说自己 22:00 前就睡了。\n可案发在 22:30、书店已关门，他不可能在那个时间看到书店里的人——两句无法同时成立。\n",
+   "context": "受害者老张昨晚在书店一带活动。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 2,
+   "title": "第2案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我昨晚在家。",
+     "邻居能作证。"
+    ],
+    [
+     "我从不喝咖啡。",
+     "案发时我在咖啡馆。"
+    ],
+    [
+     "咖啡馆九点打烊。",
+     "我在家看电视。"
+    ]
+   ],
+   "answer": 1,
+   "fact": "案发时间 21:30；那家咖啡馆 21:00 打烊。",
+   "analysis": "乙说自己从不喝咖啡，却说案发时在咖啡馆——而咖啡馆 21:00 就打烊，21:30 根本不可能在场。\n两句自相矛盾。\n",
+   "context": "案子发生在那家咖啡馆。证词里的『他』指当晚在场的人。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 3,
+   "title": "第3案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我昨天在办公室加班。",
+     "保安登记我 19 点离开。"
+    ],
+    [
+     "末班车 22:00 发车。",
+     "我送朋友去车站。"
+    ],
+    [
+     "我昨天出差了。",
+     "回来时高铁已经停运。"
+    ]
+   ],
+   "answer": 2,
+   "fact": "当天末班高铁 22:00 准点发车，无停运。",
+   "analysis": "丙说『出差』又说『回来时高铁停运』，但当天末班车准点运行，不存在停运。\n两句相互打架。\n",
+   "context": "案子与出差同事老张有关。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 4,
+   "title": "第4案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "星期一我见到他了。",
+     "那天我正好调休。"
+    ],
+    [
+     "我星期一没上班。",
+     "我感冒在家休息。"
+    ],
+    [
+     "他确实感冒了。",
+     "我星期一如常上班。"
+    ]
+   ],
+   "answer": 0,
+   "fact": "公司考勤显示星期一全员到岗（病假除外）。",
+   "analysis": "甲说『星期一见到他』又说『那天我调休』——调休不用到公司，却又能见到同事，在考勤记录下不成立。\n",
+   "context": "公司同事老张星期一请了病假。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 5,
+   "title": "第5案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我周末没见到他。",
+     "我在家带孩子。"
+    ],
+    [
+     "我的车上周报废了。",
+     "我周末开着它去郊外。"
+    ],
+    [
+     "报废车不能上路。",
+     "我周末在家。"
+    ]
+   ],
+   "answer": 1,
+   "fact": "车辆一旦报废注销，不得上路行驶。",
+   "analysis": "乙说车已报废，又说周末开它出门——报废车依法不能上路，两句不可能同时为真。\n",
+   "context": "三人是朋友，周末老张开车出门了。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 6,
+   "title": "第6案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我看见他在泳池。",
+     "我当时在更衣室。"
+    ],
+    [
+     "泳池当晚 18:00 关闭维护。",
+     "我早走了。"
+    ],
+    [
+     "我不会游泳。",
+     "案发时我在泳池。"
+    ]
+   ],
+   "answer": 2,
+   "fact": "泳池当晚 18:00 起关闭维护。",
+   "analysis": "丙说自己不会游泳，又说案发时在泳池——泳池当时已关闭维护，不可能在场。\n两句矛盾。\n",
+   "context": "受害者老张昨晚去过泳池。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 7,
+   "title": "第7案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我三天没出过门。",
+     "我前天去超市买东西。"
+    ],
+    [
+     "我见过他出门。",
+     "我前几天也去了超市。"
+    ],
+    [
+     "超市就在他家楼下。",
+     "我这几天都很忙。"
+    ]
+   ],
+   "answer": 0,
+   "fact": "超市正常营业，前天有人见过他。",
+   "analysis": "甲说『三天没出门』又说『前天去超市』，前天属于三天之内，两句直接冲突。\n",
+   "context": "邻居老张这几天进出小区。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 8,
+   "title": "第8案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "他们确实通过电话。",
+     "我听过通话内容。"
+    ],
+    [
+     "我根本不认识死者。",
+     "我给他打过三次电话。"
+    ],
+    [
+     "通话记录只有一次。",
+     "我不认识他们。"
+    ]
+   ],
+   "answer": 1,
+   "fact": "通话详单显示 1 次通话。",
+   "analysis": "乙说不认识死者，又说给他打过三次电话——且记录显示只有一次。\n两句相互矛盾。\n",
+   "context": "受害者老张与三人都有电话往来。证词里的『他』『他们』指老张等人。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 9,
+   "title": "第9案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我周末见过他。",
+     "我周末也在老家。"
+    ],
+    [
+     "车站监控显示他周日返程。",
+     "我周末一直在家。"
+    ],
+    [
+     "我周末在老家。",
+     "我周一早上才回来。"
+    ]
+   ],
+   "answer": 2,
+   "fact": "车站监控显示他周日已返程。",
+   "analysis": "丙说周一早上才回来，但监控显示周日已返程。\n两句不可能同时为真。\n",
+   "context": "老张上周末回了老家。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 10,
+   "title": "第10案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我从没借过他的书。",
+     "我上周还了他一本书。"
+    ],
+    [
+     "他确实借过书。",
+     "我当时在场。"
+    ],
+    [
+     "上周三是还书日。",
+     "我在图书馆。"
+    ]
+   ],
+   "answer": 0,
+   "fact": "图书馆登记显示上周三有还书记录。",
+   "analysis": "甲说从没借过书，又说上周还了一本——还书的前提是借过，两句直接冲突。\n",
+   "context": "三人同在图书馆借书，老张是其中一员。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 11,
+   "title": "第11案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "他确实被送回家。",
+     "我看见那辆车。"
+    ],
+    [
+     "我晚上从不开车。",
+     "昨晚我开车送他回家。"
+    ],
+    [
+     "那晚下雨路滑。",
+     "我坐公交回家。"
+    ]
+   ],
+   "answer": 1,
+   "fact": "昨晚下雨，他确实被人送回家。",
+   "analysis": "乙说从不开车，又说昨晚开车送人——两句相互矛盾。\n",
+   "context": "老张昨晚被人送回家。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 12,
+   "title": "第12案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "他确实吃了火锅。",
+     "我点了微辣。"
+    ],
+    [
+     "火锅店当晚只供应麻辣锅底。",
+     "我在隔壁。"
+    ],
+    [
+     "我不吃辣。",
+     "昨晚我吃了一锅麻辣火锅。"
+    ]
+   ],
+   "answer": 2,
+   "fact": "该店当晚只供应麻辣锅底。",
+   "analysis": "丙说不吃辣，又说吃了一锅麻辣火锅。\n两句在事实下无法同时成立。\n",
+   "context": "老张昨晚也在那家火锅店。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 13,
+   "title": "第13案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我手机丢了。",
+     "我用手机报了警。"
+    ],
+    [
+     "他确实报了警。",
+     "我当时在场。"
+    ],
+    [
+     "报警记录来自他的号码。",
+     "我手机没丢。"
+    ]
+   ],
+   "answer": 0,
+   "fact": "报警记录来自甲的号码。",
+   "analysis": "甲说手机丢了，又说用手机报警——且记录显示号码是他的。\n两句矛盾。\n",
+   "context": "老张昨晚报了警。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 14,
+   "title": "第14案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "我见过他在抽烟区。",
+     "我那天加班。"
+    ],
+    [
+     "我从不抽烟。",
+     "案发时我在抽烟区。"
+    ],
+    [
+     "抽烟区 22:00 关闭。",
+     "我早走了。"
+    ]
+   ],
+   "answer": 1,
+   "fact": "抽烟区 22:00 关闭，案发 22:30。",
+   "analysis": "乙说不抽烟，又说案发时在抽烟区——该区 22:00 已关闭。\n两句矛盾。\n",
+   "context": "老张昨晚去过抽烟区。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  },
+  {
+   "lv": 15,
+   "title": "第15案 · 证词漏洞",
+   "names": [
+    "嫌疑人甲",
+    "嫌疑人乙",
+    "嫌疑人丙"
+   ],
+   "lines": [
+    [
+     "他确实出国了。",
+     "我帮他值的机。"
+    ],
+    [
+     "海关记录显示上周入境。",
+     "我没出过国。"
+    ],
+    [
+     "我今年没出过国。",
+     "我上周从国外回来。"
+    ]
+   ],
+   "answer": 2,
+   "fact": "海关记录显示丙上周入境。",
+   "analysis": "丙说没出过国，又说上周从国外回来——两句直接冲突。\n",
+   "context": "老张上周从国外回来。证词里的『他』指老张。",
+   "brief": "三人各说两句话，其中一人两句互相打架。结合现场事实，找出他。"
+  }
+ ],
+ "timelines": [
+  {
+   "lv": 1,
+   "title": "第1案 · 雨夜来客",
+   "cards": [
+    "他按响门铃",
+    "屋内灯亮起",
+    "主人打开门",
+    "陌生人递上信封",
+    "两人低声交谈",
+    "陌生人离开"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 他按响门铃\n2. 屋内灯亮起\n3. 主人打开门\n4. 陌生人递上信封\n5. 两人低声交谈\n6. 陌生人离开\n为什么是这个顺序：先有门铃，才有灯亮开门；进门后递信封、交谈，最后离开。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 2,
+   "title": "第2案 · 失窃的怀表",
+   "cards": [
+    "主人发现抽屉空了",
+    "报警电话拨出",
+    "警察赶到现场",
+    "调取监控录像",
+    "辨认出嫌疑人",
+    "嫌疑人被带走"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 主人发现抽屉空了\n2. 报警电话拨出\n3. 警察赶到现场\n4. 调取监控录像\n5. 辨认出嫌疑人\n6. 嫌疑人被带走\n为什么是这个顺序：发现失窃才会报警；警察到场后才能调监控、辨认并带走嫌疑人。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 3,
+   "title": "第3案 · 火烧厨房",
+   "cards": [
+    "油锅冒烟",
+    "抽油烟机响起",
+    "火苗窜起",
+    "灭火器被取用",
+    "火被扑灭",
+    "窗户打开通风"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 油锅冒烟\n2. 抽油烟机响起\n3. 火苗窜起\n4. 灭火器被取用\n5. 火被扑灭\n6. 窗户打开通风\n为什么是这个顺序：冒烟→机器响→起火→取灭火器→灭火→通风，因果链清晰。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 4,
+   "title": "第4案 · 午夜电话",
+   "cards": [
+    "电话铃响",
+    "他接起电话",
+    "对方报出姓名",
+    "他记下地址",
+    "他冲出家门",
+    "警车呼啸而来"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 电话铃响\n2. 他接起电话\n3. 对方报出姓名\n4. 他记下地址\n5. 他冲出家门\n6. 警车呼啸而来\n为什么是这个顺序：铃响才接听；得到信息后记录、出门，最后警车到场。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 5,
+   "title": "第5案 · 消失的钥匙",
+   "cards": [
+    "他翻遍口袋",
+    "想起来落在办公室",
+    "开车回公司",
+    "保安打开大门",
+    "在桌上找到钥匙",
+    "锁好门离开"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 他翻遍口袋\n2. 想起来落在办公室\n3. 开车回公司\n4. 保安打开大门\n5. 在桌上找到钥匙\n6. 锁好门离开\n为什么是这个顺序：找不到才回想；确认落处后返回、进门、找到、离开。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 6,
+   "title": "第6案 · 生日惊喜",
+   "cards": [
+    "朋友把他骗到餐厅",
+    "灯光突然熄灭",
+    "蛋糕被端上来",
+    "大家齐声祝福",
+    "他吹灭蜡烛",
+    "照片被发到群里"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 朋友把他骗到餐厅\n2. 灯光突然熄灭\n3. 蛋糕被端上来\n4. 大家齐声祝福\n5. 他吹灭蜡烛\n6. 照片被发到群里\n为什么是这个顺序：先到场，再熄灯、上蛋糕、祝福、吹蜡烛，最后拍照分享。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 7,
+   "title": "第7案 · 神秘包裹",
+   "cards": [
+    "快递员敲门",
+    "签收包裹",
+    "拆开外层纸箱",
+    "发现一张字条",
+    "按字条打开暗格",
+    "取出里面的信件"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 快递员敲门\n2. 签收包裹\n3. 拆开外层纸箱\n4. 发现一张字条\n5. 按字条打开暗格\n6. 取出里面的信件\n为什么是这个顺序：签收→拆箱→见字条→开暗格→取信，层层递进。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 8,
+   "title": "第8案 · 停电之夜",
+   "cards": [
+    "雷声响起",
+    "整栋楼停电",
+    "他点亮蜡烛",
+    "有人敲门",
+    "两人共用一支蜡烛",
+    "电力恢复"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 雷声响起\n2. 整栋楼停电\n3. 他点亮蜡烛\n4. 有人敲门\n5. 两人共用一支蜡烛\n6. 电力恢复\n为什么是这个顺序：雷声导致停电，才点蜡烛；敲门后共用，最后来电。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 9,
+   "title": "第9案 · 门口的脚印",
+   "cards": [
+    "清晨发现泥脚印",
+    "沿着脚印追踪",
+    "在花坛边脚印中断",
+    "抬头看见窗户开着",
+    "发现翻窗痕迹",
+    "报案"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 清晨发现泥脚印\n2. 沿着脚印追踪\n3. 在花坛边脚印中断\n4. 抬头看见窗户开着\n5. 发现翻窗痕迹\n6. 报案\n为什么是这个顺序：发现→追踪→中断→发现开窗→确认翻窗→报案。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 10,
+   "title": "第10案 · 最后一场演出",
+   "cards": [
+    "观众入场",
+    "灯光暗下",
+    "幕布拉开",
+    "主角登场",
+    "全场鼓掌",
+    "演员谢幕"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 观众入场\n2. 灯光暗下\n3. 幕布拉开\n4. 主角登场\n5. 全场鼓掌\n6. 演员谢幕\n为什么是这个顺序：入场→暗灯→开幕→登场→鼓掌→谢幕，剧场流程固定。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 11,
+   "title": "第11案 · 寻狗启事",
+   "cards": [
+    "狗走失了",
+    "主人打印启事",
+    "贴到小区门口",
+    "邻居看到启事",
+    "提供目击线索",
+    "主人找回狗"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 狗走失了\n2. 主人打印启事\n3. 贴到小区门口\n4. 邻居看到启事\n5. 提供目击线索\n6. 主人找回狗\n为什么是这个顺序：走失→印启事→张贴→邻居看到→给线索→找回。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 12,
+   "title": "第12案 · 咖啡渍线索",
+   "cards": [
+    "咖啡被打翻",
+    "文件被浸湿",
+    "他拿纸巾擦拭",
+    "发现纸下另有字迹",
+    "拍照留存",
+    "向警方报告"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 咖啡被打翻\n2. 文件被浸湿\n3. 他拿纸巾擦拭\n4. 发现纸下另有字迹\n5. 拍照留存\n6. 向警方报告\n为什么是这个顺序：打翻→浸湿→擦拭→发现字迹→拍照→报告。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 13,
+   "title": "第13案 · 电梯困人",
+   "cards": [
+    "电梯突然停住",
+    "灯光闪烁",
+    "他按下警铃",
+    "值班室接到警报",
+    "维修人员赶到",
+    "门被打开"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 电梯突然停住\n2. 灯光闪烁\n3. 他按下警铃\n4. 值班室接到警报\n5. 维修人员赶到\n6. 门被打开\n为什么是这个顺序：停住→灯闪→按铃→值班室收到→维修到场→开门。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 14,
+   "title": "第14案 · 证人回忆",
+   "cards": [
+    "他路过巷口",
+    "听到一声闷响",
+    "停下脚步张望",
+    "看见黑影跑开",
+    "记下车牌号",
+    "向警方提供线索"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 他路过巷口\n2. 听到一声闷响\n3. 停下脚步张望\n4. 看见黑影跑开\n5. 记下车牌号\n6. 向警方提供线索\n为什么是这个顺序：路过→听到声响→张望→看见黑影→记车牌→报案。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  },
+  {
+   "lv": 15,
+   "title": "第15案 · 密室文件",
+   "cards": [
+    "他走进书房",
+    "反锁房门",
+    "打开保险柜",
+    "取出文件",
+    "听到门外脚步声",
+    "把文件藏进书里"
+   ],
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "reason": "正确顺序：\n1. 他走进书房\n2. 反锁房门\n3. 打开保险柜\n4. 取出文件\n5. 听到门外脚步声\n6. 把文件藏进书里\n为什么是这个顺序：进屋→锁门→开柜→取文件→听到脚步→藏文件。",
+   "brief": "六张事件卡被打乱，按真实先后顺序排列。每张卡都藏着时间或因果线索。"
+  }
+ ],
+ "ciphers": [
+  {
+   "lv": 1,
+   "title": "第1案 · 密函",
+   "cipher": "KHOOR",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都被替换成字母表中它后面的某个字母。",
+    "移动位数是 3。",
+    "这是一个最常见的英文问候语。"
+   ],
+   "answer": "HELLO",
+   "length": 5,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 2,
+   "title": "第2案 · 密函",
+   "cipher": "TLOIA",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都向前移动了固定的位数。",
+    "移动位数是 3。",
+    "词里有两个 O，且是五个字母。"
+   ],
+   "answer": "WORLD",
+   "length": 5,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 3,
+   "title": "第3案 · 密函",
+   "cipher": "PVB",
+   "method": "字母表互换",
+   "hints": [
+    "A 对应 Z，B 对应 Y，依此类推。",
+    "答案是开锁用的东西。",
+    "只有三个字母。"
+   ],
+   "answer": "KEY",
+   "length": 3,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 4,
+   "title": "第4案 · 密函",
+   "cipher": "MRTSG",
+   "method": "字母表互换",
+   "hints": [
+    "字母表首尾一一互换。",
+    "白天过完就轮到它。",
+    "五个字母，以 T 结尾。"
+   ],
+   "answer": "NIGHT",
+   "length": 5,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 5,
+   "title": "第5案 · 密函",
+   "cipher": "WIGVIX",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都向后移动了固定的位数。",
+    "移动位数是 4。",
+    "不能让别人知道的事。"
+   ],
+   "answer": "SECRET",
+   "length": 6,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 6,
+   "title": "第6案 · 密函",
+   "cipher": "LATWHP",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都向前移动了固定的位数。",
+    "移动位数是 7。",
+    "阳光下它一直跟着你。"
+   ],
+   "answer": "SHADOW",
+   "length": 6,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 7,
+   "title": "第7案 · 密函",
+   "cipher": "REHPIC",
+   "method": "倒序书写",
+   "hints": [
+    "把正确单词倒过来写，就是这段密文。",
+    "它是加密技术的另一个说法。",
+    "六个字母，以 R 结尾。"
+   ],
+   "answer": "CIPHER",
+   "length": 6,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 8,
+   "title": "第8案 · 密函",
+   "cipher": "YRETSYM",
+   "method": "倒序书写",
+   "hints": [
+    "把正确单词倒过来写，就是这段密文。",
+    "和谜案有关的一个词。",
+    "七个字母，以 Y 结尾。"
+   ],
+   "answer": "MYSTERY",
+   "length": 7,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 9,
+   "title": "第9案 · 密函",
+   "cipher": "ENWG",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都向后移动了固定的位数。",
+    "移动位数是 2。",
+    "破案时最需要的东西。"
+   ],
+   "answer": "CLUE",
+   "length": 4,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 10,
+   "title": "第10案 · 密函",
+   "cipher": "NLUWY",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都向前移动了固定的位数。",
+    "移动位数是 6。",
+    "犯罪现场留下的痕迹。"
+   ],
+   "answer": "TRACE",
+   "length": 5,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 11,
+   "title": "第11案 · 密函",
+   "cipher": "IBILA",
+   "method": "倒序书写",
+   "hints": [
+    "把正确单词倒过来写，就是这段密文。",
+    "证明自己不在场的证据。",
+    "五个字母，以 I 结尾。"
+   ],
+   "answer": "ALIBI",
+   "length": 5,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 12,
+   "title": "第12案 · 密函",
+   "cipher": "KILLU",
+   "method": "字母表互换",
+   "hints": [
+    "字母表首尾一一互换。",
+    "让结论站得住脚的东西。",
+    "五个字母，以 F 结尾。"
+   ],
+   "answer": "PROOF",
+   "length": 5,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 13,
+   "title": "第13案 · 密函",
+   "cipher": "IJYJHYNAJ",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都向后移动了固定的位数。",
+    "移动位数是 5。",
+    "一种以查案为职业的人。"
+   ],
+   "answer": "DETECTIVE",
+   "length": 9,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 14,
+   "title": "第14案 · 密函",
+   "cipher": "FGNRS",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都向前移动了固定的位数。",
+    "移动位数是 1。",
+    "传说中夜里出没的东西。"
+   ],
+   "answer": "GHOST",
+   "length": 5,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  },
+  {
+   "lv": 15,
+   "title": "第15案 · 密函",
+   "cipher": "TQOPB",
+   "method": "凯撒移位",
+   "hints": [
+    "每个字母都向后移动了固定的位数。",
+    "移动位数是 8。",
+    "没有它就得点蜡烛。"
+   ],
+   "answer": "LIGHT",
+   "length": 5,
+   "brief": "一段来历不明的密文，三条提示。破解它，还原背后的单词。"
+  }
+ ]
+}
+const KEY = 'detective_case_v1';
+const GAMES = [
+  {id:'knights', name:'骑士与骗子', desc:'证词里藏着身份密码', icon:'壹'},
+  {id:'contradictions', name:'证词找矛盾', desc:'谁在两句话间露馅', icon:'贰'},
+  {id:'timelines', name:'时间线拼图', desc:'还原事件的真实顺序', icon:'叁'},
+  {id:'ciphers', name:'密码破译', desc:'三条提示解开密函', icon:'肆'}
+];
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ S = {}; }
+S.stars = S.stars || {}; S.best = S.best || {}; S.got = S.got || {};
+GAMES.forEach(g=>{ S.stars[g.id]=S.stars[g.id]||{}; S.best[g.id]=S.best[g.id]||0; });
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+let curGame=null, curMode=null, curIdx=0, endlessQueue=[], endlessStreak=0, qState={}, lastStars=0;
+const app = document.getElementById('app');
+
+function ac(){ try{ if(!window._ac) window._ac=new (window.AudioContext||window.webkitAudioContext)(); return window._ac; }catch(e){ return null; } }
+function tone(freq,dur,type,vol){ const c=ac(); if(!c)return; const o=c.createOscillator(),g=c.createGain(); o.type=type||'sine'; o.frequency.value=freq; g.gain.value=vol||.08; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+(dur||.12)); }
+function sfxOk(){ tone(660,.1,'sine'); setTimeout(()=>tone(880,.16,'sine'),110); if(navigator.vibrate)navigator.vibrate(35); }
+function sfxBad(){ tone(220,.22,'sawtooth',.05); if(navigator.vibrate)navigator.vibrate([60,40,60]); }
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1500); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function stars(n){ return '★'.repeat(n)+'☆'.repeat(3-n); }
+function solvedCount(gid){ return Object.keys(S.stars[gid]||{}).length; }
+
+function renderHome(){
+  app.innerHTML = `
+    <div class="hd"><div class="logo">侦探事务所</div><div class="sub">CASE FILES · 4</div></div>
+    <div class="stats"><span>已破案件 <b>${GAMES.reduce((s,g)=>s+solvedCount(g.id),0)}</b></span><span>徽章 <b>${GAMES.filter(g=>S.got[g.id]).length}/4</b></span></div>
+    <h1>卷宗档案</h1>
+    <div class="desc">翻开一份卷宗，从证词里找出真相。每案均可反复挑战。</div>
+    <div class="cards">
+      ${GAMES.map(g=>`<button class="folder" onclick="renderMenu('${g.id}')">
+        <span class="seal">${g.icon}</span>
+        <div class="no">CASE FILE ${g.icon}</div>
+        <div class="nm">${g.name}</div>
+        <div class="ds">${g.desc}</div>
+        <div class="st">${solvedCount(g.id)}/15 案</div>
+      </button>`).join('')}
+    </div>
+    <div class="badges">${GAMES.map(g=>`<span class="badge ${S.got[g.id]?'got':''}">${S.got[g.id]?'★':'☆'} ${g.name}</span>`).join('')}</div>
+    <div style="margin-top:22px;text-align:center;font-size:11px;color:#6b5d45">进度自动保存在本机 · 无需联网</div>`;
+}
+
+function renderMenu(gid){
+  curGame=gid;
+  const g=GAMES.find(x=>x.id===gid);
+  const bank=BANK[gid];
+  app.innerHTML=`
+    <div class="bar"><button class="btn ghost sm" onclick="renderHome()">← 卷宗架</button><span style="font-size:12px;color:#8f8069">${g.name}</span></div>
+    <h1>${g.name}</h1>
+    <div class="desc">${bank[0].brief}</div>
+    <div class="modes">
+      <button class="btn gold" onclick="startLevel(0)">关卡模式 · ${solvedCount(gid)}/15</button>
+      <button class="btn ghost" onclick="startEndless()">无尽模式 · 最高 ${S.best[gid]||0}</button>
+    </div>
+    <h2>案件目录</h2>
+    <div class="grid">
+      ${bank.map((q,i)=>{
+        const st=S.stars[gid][i]||0;
+        return `<button class="cell ${st?'done':''}" onclick="startLevel(${i})"><span>${i+1}</span><span class="s">${st?stars(st):''}</span></button>`;
+      }).join('')}
+    </div>
+    <div class="desc" style="font-size:12px">每案首次答对得 3 星；答错后重试最高 2 星。通关全部 15 案解锁徽章。</div>`;
+}
+
+function startLevel(i){ curMode='level'; curIdx=i; qState={}; renderQuestion(BANK[curGame][i]); }
+function startEndless(){ curMode='endless'; endlessStreak=0; endlessQueue=shuffle(BANK[curGame].map((_,i)=>i)); nextEndless(); }
+function nextEndless(){
+  if(!endlessQueue.length) endlessQueue=shuffle(BANK[curGame].map((_,i)=>i));
+  curIdx=endlessQueue.pop(); qState={}; renderQuestion(BANK[curGame][curIdx]);
+}
+
+function renderQuestion(q){
+  const name=GAMES.find(g=>g.id===curGame).name;
+  let body='';
+  if(curGame==='knights'){
+    qState.sel=Array(q.n).fill(null);
+    body=`<div class="qbox"><div class="tag">证人陈述 · 共 ${q.n} 人</div>
+      ${q.people.map((p,i)=>`<div class="line"><span class="who">${p.name}：</span>${esc(p.line)}
+        <div class="opts"><button class="opt" data-i="${i}" data-v="骑士" onclick="pick(${i},'骑士')">骑士 · 真话</button><button class="opt" data-i="${i}" data-v="骗子" onclick="pick(${i},'骗子')">骗子 · 假话</button></div></div>`).join('')}
+    </div>`;
+  } else if(curGame==='contradictions'){
+    qState.sel=null;
+    body=`<div class="fact">现场事实：${esc(q.fact)}</div>
+      ${q.context?`<div class="fact" style="border-left-color:var(--ink2);color:#a89a82">案件背景：${esc(q.context)}</div>`:''}
+      <div class="qbox"><div class="tag">三名证人的证词 · 点击你认为矛盾的那个人</div>
+      ${q.lines.map((ls,i)=>`<button class="sus" id="sus${i}" onclick="pickSus(${i})"><div class="n">${q.names[i]}</div><div class="l">① ${esc(ls[0])}</div><div class="l">② ${esc(ls[1])}</div></button>`).join('')}
+    </div>`;
+  } else if(curGame==='timelines'){
+    qState.order=shuffle(q.cards.map((_,i)=>i));
+    body=`<div class="qbox"><div class="tag">${esc(q.title)} · 点击箭头调整顺序</div><div id="tlist">${timelineHTML()}</div></div>`;
+  } else if(curGame==='ciphers'){
+    qState.text='';
+    body=`<div class="qbox"><div class="tag">截获的密函 · ${q.length} 个字母</div>
+      <div class="cipher">${esc(q.cipher)}</div>
+      <div style="margin-top:14px"><div class="tag">三条破译提示</div>
+        ${q.hints.map((h,i)=>`<div class="hint">${i+1}. ${esc(h)}</div>`).join('')}
+      </div>
+      <input class="ansin" id="ansin" maxlength="12" placeholder="输入答案" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="qState.text=this.value.toUpperCase()">
+      <div class="keys">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<button onclick="addChar('${c}')">${c}</button>`).join('')}<button onclick="delChar()">⌫</button></div>
+    </div>`;
+  }
+  app.innerHTML=`
+    <div class="bar"><button class="btn ghost sm" onclick="renderMenu('${curGame}')">← ${name}</button><span style="font-size:12px;color:#8f8069">${curMode==='endless'?'连胜 '+(endlessStreak||0):'第 '+(curIdx+1)+' 案'}</span></div>
+    <h2>${esc(q.title)}</h2>
+    <div class="desc">${esc(q.brief)}</div>
+    ${body}
+    <button class="btn gold" style="width:100%;margin-top:6px" onclick="submit()">提交答案</button>`;
+}
+
+function timelineHTML(){
+  const q=BANK[curGame][curIdx];
+  return qState.order.map((cid,i)=>`<div class="card2"><div class="idx">${i+1}</div><div class="txt">${esc(q.cards[cid])}</div>
+    <div class="mv"><button onclick="mv(${i},-1)" ${i===0?'disabled':''}>↑</button><button onclick="mv(${i},1)" ${i===qState.order.length-1?'disabled':''}>↓</button></div></div>`).join('');
+}
+function mv(i,d){ const j=i+d; if(j<0||j>=qState.order.length)return; [qState.order[i],qState.order[j]]=[qState.order[j],qState.order[i]]; document.getElementById('tlist').innerHTML=timelineHTML(); tone(520,.05,'sine',.03); }
+function pick(i,v){
+  qState.sel[i]=qState.sel[i]===v?null:v;
+  document.querySelectorAll(`.opt[data-i="${i}"]`).forEach(b=>b.classList.toggle('on',b.dataset.v===qState.sel[i]));
+  tone(560,.05,'sine',.03);
+}
+function pickSus(i){
+  qState.sel=i;
+  BANK[curGame][curIdx].lines.forEach((_,k)=>{const e=document.getElementById('sus'+k); if(e)e.classList.toggle('on',k===i);});
+  tone(560,.05,'sine',.03);
+}
+function addChar(c){ const el=document.getElementById('ansin'); el.value+=c; qState.text=el.value.toUpperCase(); el.focus(); }
+function delChar(){ const el=document.getElementById('ansin'); el.value=el.value.slice(0,-1); qState.text=el.value.toUpperCase(); el.focus(); }
+
+function submit(){
+  const q=BANK[curGame][curIdx]; let ok=false;
+  if(curGame==='knights') ok=qState.sel.every((v,i)=>v===q.solution[i]);
+  else if(curGame==='contradictions') ok=qState.sel===q.answer;
+  else if(curGame==='timelines') ok=qState.order.every((v,i)=>v===q.order[i]);
+  else if(curGame==='ciphers') ok=(qState.text||'').trim().toUpperCase()===q.answer;
+  if(!ok){ sfxBad(); showResult(false,q); return; }
+  sfxOk();
+  if(curMode==='level'){
+    const prev=S.stars[curGame][curIdx]||0;
+    lastStars=prev?2:3;
+    S.stars[curGame][curIdx]=Math.max(prev,lastStars);
+    if(solvedCount(curGame)===15) S.got[curGame]=1;
+  } else {
+    endlessStreak++; lastStars=3;
+    if(endlessStreak>S.best[curGame]) S.best[curGame]=endlessStreak;
+  }
+  save(); showResult(true,q);
+}
+
+function showResult(ok,q){
+  let truth='';
+  if(curGame==='knights'){
+    const mine=qState.sel.map((v,i)=>`${q.people[i].name}=${v||'未选'}`).join('、');
+    const right=q.solution.map((v,i)=>`${q.people[i].name}=${v}`).join('、');
+    truth=`你选的：${mine}\n正确答案：${right}\n\n${q.analysis}`;
+  }
+  else if(curGame==='contradictions'){
+    const mine=qState.sel===null?'未选':q.names[qState.sel];
+    truth=`你选的：${mine}\n正确答案：${q.names[q.answer]}\n\n为什么：${q.analysis}`;
+  }
+  else if(curGame==='timelines'){
+    const mine=qState.order.map((c,i)=>`${i+1}.${q.cards[c]}`).join(' → ');
+    truth=`你排的：${mine}\n\n${q.reason}`;
+  }
+  else truth=`你填的：${(qState.text||'(空)')}\n正确答案：${q.answer}\n\n加密法：${q.method}。${q.hints[2]}`;
+  const title=ok?(curMode==='endless'?`连胜 ${endlessStreak} 案!`:'案件告破'):'推理有误';
+  const starLine=ok?`<div class="stars">${stars(lastStars)}</div>`:'';
+  const btnNext=ok&&curMode==='level'&&curIdx<14?`<button class="btn gold" onclick="nextLv()">下一案 →</button>`:'';
+  const btnRetry=`<button class="btn ${ok?'ghost':'red'}" onclick="retry()">${ok?'再玩一次':'重试本案'}</button>`;
+  const btnEndless=ok&&curMode==='endless'?`<button class="btn gold" onclick="nextEndless()">继续挑战 →</button>`:'';
+  const div=document.createElement('div'); div.className='mask'; div.id='mask';
+  div.innerHTML=`<div class="modal"><div class="seal2">${ok?'已破案':'待重查'}</div><h3>${title}</h3>${starLine}
+    <div class="truth" style="white-space:pre-wrap"><b>真相揭晓</b>
+${truth}</div>
+    <div class="row">${btnEndless}${btnNext}${btnRetry}<button class="btn ghost" onclick="closeMask()">返回</button></div></div>`;
+  document.body.appendChild(div);
+}
+function closeMask(){ const m=document.getElementById('mask'); if(m)m.remove(); renderMenu(curGame); }
+function retry(){ const m=document.getElementById('mask'); if(m)m.remove(); if(curMode==='endless'){ endlessStreak=0; nextEndless(); } else startLevel(curIdx); }
+function nextLv(){ const m=document.getElementById('mask'); if(m)m.remove(); startLevel(curIdx+1); }
+
+renderHome();
+</script>
+</body>
+</html>
